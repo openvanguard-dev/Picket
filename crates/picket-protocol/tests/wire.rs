@@ -18,10 +18,20 @@ fn session() -> Value {
 
 #[test]
 fn hello_and_welcome() {
-    let m = round_trip(json!({"type": "hello", "protocol": "picket/0.1", "role": "hook",
-                              "client": {"name": "picket-hook", "version": "0.1.0"}}));
-    assert!(matches!(m, Message::Hello { role: Role::Hook, .. }));
-    round_trip(json!({"type": "welcome", "protocol": "picket/0.1", "daemon": {"version": "0.1.0"}}));
+    let m = round_trip(
+        json!({"type": "hello", "protocol": "picket/0.1", "role": "hook",
+                              "client": {"name": "picket-hook", "version": "0.1.0"}}),
+    );
+    assert!(matches!(
+        m,
+        Message::Hello {
+            role: Role::Hook,
+            ..
+        }
+    ));
+    round_trip(
+        json!({"type": "welcome", "protocol": "picket/0.1", "daemon": {"version": "0.1.0"}}),
+    );
 }
 
 #[test]
@@ -35,7 +45,10 @@ fn permission_request() {
     let Message::Request(r) = m else { panic!() };
     assert_eq!(r.kind, RequestKind::Permission);
     assert!(!r.kind.blocks_terminal());
-    assert_eq!(RequestKind::Question.default_timeout_ms(), DEFAULT_BLOCKING_TIMEOUT_MS);
+    assert_eq!(
+        RequestKind::Question.default_timeout_ms(),
+        DEFAULT_BLOCKING_TIMEOUT_MS
+    );
 }
 
 #[test]
@@ -48,27 +61,43 @@ fn question_request_and_answer() {
     }));
     let m = round_trip(json!({"type": "response", "requestId": "r2",
                               "decision": {"kind": "answer", "answers": {"Which color?": "blue"}}}));
-    let Message::Response { decision: Decision::Answer { answers }, .. } = m else { panic!() };
+    let Message::Response {
+        decision: Decision::Answer { answers },
+        ..
+    } = m
+    else {
+        panic!()
+    };
     assert_eq!(answers["Which color?"], "blue");
 }
 
 #[test]
 fn decisions() {
-    for d in [json!({"kind": "allow"}), json!({"kind": "deny", "message": "no"}), json!({"kind": "defer"})] {
+    for d in [
+        json!({"kind": "allow"}),
+        json!({"kind": "deny", "message": "no"}),
+        json!({"kind": "defer"}),
+    ] {
         round_trip(json!({"type": "decision", "requestId": "r1", "decision": d}));
     }
 }
 
 #[test]
 fn events_and_daemon_messages() {
-    round_trip(json!({"type": "event", "id": "e1", "ts": "2026-11-19T10:15:30.123Z", "session": session(),
-                      "kind": "tool-started", "data": {"tool": "Bash", "toolUseId": "toolu_1", "toolInput": {"command": "ls"}}}));
+    round_trip(
+        json!({"type": "event", "id": "e1", "ts": "2026-11-19T10:15:30.123Z", "session": session(),
+                      "kind": "tool-started", "data": {"tool": "Bash", "toolUseId": "toolu_1", "toolInput": {"command": "ls"}}}),
+    );
     round_trip(json!({"type": "cancel", "requestId": "r1", "reason": "resolved-elsewhere"}));
-    round_trip(json!({"type": "request-resolved", "requestId": "r1", "resolution": "cancelled", "reason": "timeout"}));
+    round_trip(
+        json!({"type": "request-resolved", "requestId": "r1", "resolution": "cancelled", "reason": "timeout"}),
+    );
     round_trip(json!({"type": "subscribe"}));
     round_trip(json!({"type": "list"}));
     round_trip(json!({"type": "ack", "requestId": "r1"}));
-    round_trip(json!({"type": "error", "code": "already-resolved", "message": "first response wins", "requestId": "r1"}));
+    round_trip(
+        json!({"type": "error", "code": "already-resolved", "message": "first response wins", "requestId": "r1"}),
+    );
     round_trip(json!({"type": "snapshot", "pending": [], "sessions": [{
         "agent": "claude", "id": "s1", "cwd": "/tmp/p", "state": "needs-permission", "lastEventAt": "2026-11-19T10:15:30.123Z"}]}));
 }

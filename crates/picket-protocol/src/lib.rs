@@ -228,7 +228,11 @@ pub struct Request {
 
 /// A UI's answer to a request.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(tag = "kind", rename_all = "kebab-case", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "kind",
+    rename_all = "kebab-case",
+    rename_all_fields = "camelCase"
+)]
 pub enum Decision {
     Allow {
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -275,7 +279,11 @@ pub enum ErrorCode {
 
 /// Every message on the wire, tagged by `type`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(tag = "type", rename_all = "kebab-case", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "type",
+    rename_all = "kebab-case",
+    rename_all_fields = "camelCase"
+)]
 pub enum Message {
     // client → daemon
     Hello {
@@ -343,7 +351,9 @@ pub enum DecodeError {
 impl std::fmt::Display for DecodeError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            DecodeError::TooLong(n) => write!(f, "message line is {n} bytes, limit is {MAX_LINE_BYTES}"),
+            DecodeError::TooLong(n) => {
+                write!(f, "message line is {n} bytes, limit is {MAX_LINE_BYTES}")
+            }
             DecodeError::Json(e) => write!(f, "invalid message: {e}"),
         }
     }

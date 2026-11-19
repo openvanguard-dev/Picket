@@ -5,3 +5,4 @@ dist/
 *.log
 apps/picket-app/src-tauri/target
 apps/picket-app/src-tauri/gen
+.claude/worktrees/
