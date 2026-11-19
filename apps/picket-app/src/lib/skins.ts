@@ -1,7 +1,5 @@
 // Character themes for Pip (design/reference/character-themes). A theme changes only
 // Pip's outfit and fur; state colours, labels and icons never depend on it.
-import { writable, type Writable } from "svelte/store";
-
 export const SKINS = [
   { id: "nightwatch", name: "Night Watch", blurb: "The original sentry, with a lantern when a session needs you." },
   { id: "scout", name: "Scout", blurb: "Ranger hat, neckerchief and satchel." },
@@ -14,6 +12,7 @@ export const SKINS = [
 export type Skin = (typeof SKINS)[number]["id"];
 
 export const DEFAULT_SKIN: Skin = "nightwatch";
+/** Where v0.1 kept the theme before settings existed (migrated by `initSettings`). */
 export const STORAGE_KEY = "picket.skin";
 
 export function isSkin(value: unknown): value is Skin {
@@ -38,24 +37,3 @@ export function saveSkin(skin: Skin, storage: Pick<Storage, "setItem"> | undefin
     // Keep the choice for this session only.
   }
 }
-
-function createSkinStore(): Writable<Skin> {
-  const store = writable<Skin>(loadSkin());
-  return {
-    ...store,
-    set(value) {
-      saveSkin(value);
-      store.set(value);
-    },
-    update(fn) {
-      store.update((current) => {
-        const next = fn(current);
-        saveSkin(next);
-        return next;
-      });
-    },
-  };
-}
-
-/** The current character theme, shared by every Pip in the app. */
-export const skin = createSkinStore();

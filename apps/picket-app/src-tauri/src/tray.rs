@@ -191,6 +191,30 @@ pub fn trace(what: &str) {
     }
 }
 
+/// Opens the popover under the tray icon without a click (double-click on Pip, menus).
+pub fn show_popover<R: Runtime>(app: &AppHandle<R>) {
+    if popover_visible(app) {
+        if let Some(win) = app.get_webview_window(WINDOW_LABEL) {
+            let _ = win.set_focus();
+        }
+        return;
+    }
+    let Some(icon) = app
+        .tray_by_id(TRAY_ID)
+        .and_then(|t| t.rect().ok().flatten())
+    else {
+        return;
+    };
+    let pos = icon.position.to_physical::<f64>(1.0);
+    let size = icon.size.to_physical::<f64>(1.0);
+    let click = PhysicalPosition::new(pos.x + size.width / 2.0, pos.y + size.height / 2.0);
+    // Not a fresh tray click: skip the just-hidden guard.
+    if let Some(state) = app.try_state::<PopoverState>() {
+        *state.hidden_at.lock().expect("popover state poisoned") = None;
+    }
+    toggle_popover(app, click, icon);
+}
+
 fn toggle_popover<R: Runtime>(app: &AppHandle<R>, click: PhysicalPosition<f64>, icon: Rect) {
     let Some(win) = app.get_webview_window(WINDOW_LABEL) else {
         trace("tray click: no popover window");

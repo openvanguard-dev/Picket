@@ -7,7 +7,8 @@
 <script lang="ts">
   import pipSource from "../../../../../design/pip/pip.svg?raw";
   import type { Mood } from "../protocol";
-  import { skin as currentSkin, type Skin } from "../skins";
+  import { skin as currentSkin } from "../settings";
+  import type { Skin } from "../skins";
 
   interface Props {
     mood: Mood;

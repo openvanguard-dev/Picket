@@ -1,8 +1,8 @@
 <!--
-  The popover: header (Pip + required label + pending count + character theme button),
+  The popover: header (Pip + required label + pending count + Appearance button),
   the pending queue (oldest first), then sessions. Keyboard: ↑/↓ or j/k move between
   cards, a = allow, d = deny, t = answer in terminal, Enter sends a question's answer.
-  Shortcuts pause while the character theme picker is open.
+  Shortcuts pause while the Appearance panel is open.
 -->
 <script lang="ts">
   import { onMount, tick } from "svelte";
@@ -17,7 +17,9 @@
   import QuestionCard from "./QuestionCard.svelte";
   import SessionsList from "./SessionsList.svelte";
   import StateBadge from "./StateBadge.svelte";
-  import ThemePicker from "./ThemePicker.svelte";
+  import Appearance from "./Appearance.svelte";
+  import { listen } from "@tauri-apps/api/event";
+  import { isTauri } from "@tauri-apps/api/core";
 
   interface Props {
     transport: Transport;
@@ -50,6 +52,10 @@
   );
 
   onMount(() => {
+    let stopAppearance: (() => void) | undefined;
+    if (isTauri()) {
+      listen("picket://open-appearance", () => (picking = true)).then((un) => (stopAppearance = un));
+    }
     const unsubscribe = transport.onMessage((m) => store.dispatch(m));
     let retry: ReturnType<typeof setTimeout> | undefined;
     let alive = true;
@@ -79,6 +85,7 @@
       alive = false;
       unsubscribe();
       unsubscribeConnection?.();
+      stopAppearance?.();
       clearTimeout(retry);
       clearInterval(clock);
       store.destroy();
@@ -162,9 +169,9 @@
     <button
       type="button"
       class="theme-button"
-      aria-label="Character theme"
+      aria-label="Appearance"
       aria-expanded={picking}
-      title="Character theme"
+      title="Appearance"
       bind:this={themeButton}
       onclick={() => (picking ? closePicker() : (picking = true))}
     >
@@ -176,7 +183,7 @@
 
   <main class="body">
     {#if picking}
-      <ThemePicker mood={$mood} ondone={closePicker} />
+      <Appearance mood={$mood} ondone={closePicker} />
     {:else if hero}
       <div class="empty" role="status" aria-live="polite">
         <Pip mood={$mood} size={160} />
@@ -219,14 +226,15 @@
     height: 100vh;
     display: flex;
     flex-direction: column;
-    background: var(--color-fog-page);
+    /* The page background (app.css) follows the Appearance opacity. */
+    background: transparent;
   }
   .top {
     display: flex;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
-    background: var(--color-fog-surface);
+    background: color-mix(in srgb, var(--color-fog-surface) var(--picket-bg-opacity), transparent);
     border-bottom: 1px solid var(--color-fog-border);
   }
   .wordmark {
@@ -321,7 +329,7 @@
     gap: var(--space-1) var(--space-3);
     padding: var(--space-2) var(--space-4);
     border-top: 1px solid var(--color-fog-border);
-    background: var(--color-fog-surface);
+    background: color-mix(in srgb, var(--color-fog-surface) var(--picket-bg-opacity), transparent);
   }
   kbd {
     font-family: var(--font-mono);

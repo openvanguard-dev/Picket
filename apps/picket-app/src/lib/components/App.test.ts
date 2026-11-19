@@ -7,6 +7,8 @@ import { MOODS, type Snapshot } from "../protocol";
 import { MockTransport, type Transport } from "../transport";
 import App from "./App.svelte";
 import StateBadge from "./StateBadge.svelte";
+import { get } from "svelte/store";
+import { DEFAULT_SETTINGS, LOCAL_KEY, LocalSettingsBackend, initSettings, settings, updateSettings } from "../settings";
 
 const headerPip = (c: HTMLElement) => c.querySelector("header svg.pip");
 
@@ -164,44 +166,63 @@ describe("demo data", () => {
   });
 });
 
-describe("character theme picker", () => {
-  const themeButton = () => screen.getByRole("button", { name: "Character theme" });
+describe("Appearance panel", () => {
+  const appearanceButton = () => screen.getByRole("button", { name: "Appearance" });
 
-  it("applies the chosen theme to every Pip and remembers it", async () => {
+  it("applies the chosen theme to every Pip and saves it", async () => {
     localStorage.clear();
+    await initSettings(new LocalSettingsBackend());
     const { container } = await renderApp(new MockTransport());
     expect(headerPip(container)!.getAttribute("data-skin")).toBe("nightwatch");
 
-    await fireEvent.click(themeButton());
-    expect(themeButton()).toHaveAttribute("aria-expanded", "true");
-    const group = screen.getByRole("group", { name: "Character theme" });
-    expect(within(group).getAllByRole("radio")).toHaveLength(6);
+    await fireEvent.click(appearanceButton());
+    expect(appearanceButton()).toHaveAttribute("aria-expanded", "true");
+    const themes = screen.getByRole("group", { name: /Character theme/ });
+    expect(within(themes).getAllByRole("radio")).toHaveLength(6);
 
-    await fireEvent.click(within(group).getByLabelText(/Vanguard/));
-    expect(localStorage.getItem("picket.skin")).toBe("vanguard");
-    // Every Pip on screen follows, including the header's; previews keep their own theme.
+    await fireEvent.click(within(themes).getByLabelText(/Vanguard/));
+    await waitFor(() => expect(get(settings).skin).toBe("vanguard"));
+    expect(JSON.parse(localStorage.getItem(LOCAL_KEY)!).skin).toBe("vanguard");
     expect(headerPip(container)!.getAttribute("data-skin")).toBe("vanguard");
 
     await fireEvent.click(screen.getByRole("button", { name: "Done" }));
-    await waitFor(() => expect(themeButton()).toHaveFocus());
+    await waitFor(() => expect(appearanceButton()).toHaveFocus());
     for (const pip of container.querySelectorAll("svg.pip")) {
       expect(pip.getAttribute("data-skin")).toBe("vanguard");
     }
     // The theme never changes what a state means.
     expect(within(container.querySelector("header")!).getByRole("status")).toHaveTextContent("Needs your OK");
+    await updateSettings({ ...DEFAULT_SETTINGS });
+    localStorage.clear();
+  });
+
+  it("shows Companion options only for the Companion style, and saves the background", async () => {
+    await initSettings(new LocalSettingsBackend());
+    await renderApp(new MockTransport());
+    await fireEvent.click(appearanceButton());
+    expect(screen.queryByRole("group", { name: "Companion" })).toBeNull();
+
+    await fireEvent.click(screen.getByLabelText(/Companion/, { selector: "input[name=style]" }));
+    await waitFor(() => expect(screen.getByRole("group", { name: "Companion" })).toBeInTheDocument());
+    await fireEvent.click(screen.getByLabelText("Top left"));
+    await fireEvent.input(screen.getByLabelText("Opacity"), { target: { value: "70" } });
+    await fireEvent.click(screen.getByRole("switch", { name: /Frosted glass/ }));
+    const s = get(settings);
+    expect([s.style, s.corner, s.opacity, s.frosted]).toEqual(["companion", "top-left", 70, false]);
+    await updateSettings({ ...DEFAULT_SETTINGS });
     localStorage.clear();
   });
 
   it("pauses card shortcuts while open and closes on Escape", async () => {
     const transport = new MockTransport();
     await renderApp(transport);
-    await fireEvent.click(themeButton());
+    await fireEvent.click(appearanceButton());
     await fireEvent.keyDown(window, { key: "a" });
     expect(transport.responses).toHaveLength(0);
 
     const radio = screen.getAllByRole("radio")[0];
     await fireEvent.keyDown(radio, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("group", { name: "Character theme" })).toBeNull());
-    expect(themeButton()).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(screen.queryByRole("group", { name: /Character theme/ })).toBeNull());
+    expect(appearanceButton()).toHaveAttribute("aria-expanded", "false");
   });
 });

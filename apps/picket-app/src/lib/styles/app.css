@@ -12,8 +12,21 @@ body {
   height: 100%;
 }
 
+:root {
+  /* Rounded face for Pip's speech bubbles (system SF Rounded on macOS). */
+  --font-fun: ui-rounded, "SF Pro Rounded", Nunito, var(--font-ui);
+  /* Background opacity from Appearance settings, set on <html> at runtime. */
+  --picket-bg-opacity: 100%;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --picket-bg-opacity: 100% !important;
+  }
+}
+
 body {
-  background: var(--color-fog-page);
+  background: color-mix(in srgb, var(--color-fog-page) var(--picket-bg-opacity), transparent);
   color: var(--color-text-primary);
   font-family: var(--font-ui);
   font-size: var(--type-body-size);
@@ -164,4 +177,10 @@ input {
   .card {
     animation: none;
   }
+}
+
+/* The companion window is just Pip and his bubble on a transparent window. */
+html[data-view="companion"],
+html[data-view="companion"] body {
+  background: transparent;
 }
