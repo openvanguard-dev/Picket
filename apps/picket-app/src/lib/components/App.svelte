@@ -54,10 +54,21 @@
       }
     };
     load();
+    // Live reachability: drop everything when the daemon goes away, reload when it is back.
+    const unsubscribeConnection = transport.onConnection?.((connected) => {
+      if (!alive) return;
+      if (connected) {
+        clearTimeout(retry);
+        load();
+      } else {
+        store.setConnected(false);
+      }
+    });
     const clock = setInterval(() => (now = Date.now()), 1000);
     return () => {
       alive = false;
       unsubscribe();
+      unsubscribeConnection?.();
       clearTimeout(retry);
       clearInterval(clock);
       store.destroy();

@@ -21,7 +21,7 @@ The state ids are frozen. Use exactly these strings in code, in `data-mood` and 
 
 `idle`, `working`, `needs-permission`, `asking`, `plan-review`, `done`, `denied`, `timeout`, `error`, `offline`, `no-sessions`.
 
-Three of them need the user: `needs-permission`, `asking` and `plan-review`. Only these use the lantern (amber) accent, and only these may raise a notification. Every other state is informational.
+Three of them need the user: `needs-permission`, `asking` and `plan-review`. Only these use the lantern (amber) accent, and only these may raise an attention notification. Every other state is informational. One exception: a finished turn (`done`) raises a quiet notification ("Claude finished in api-service") when the popover is not open, because telling the user that a task completed is a core job of Picket.
 
 ### 1.1 State table
 

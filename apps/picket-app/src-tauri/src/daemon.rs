@@ -1,23 +1,8 @@
 //! The tray app's view of the Picket daemon.
 //!
-//! [`DaemonClient`] is what the Tauri commands and the event forwarder talk to. Phase 1
-//! ships [`MockDaemonClient`] with scripted demo data (the same data as
-//! `src/lib/demo.ts`). The real client arrives in Phase 2.
-//
-// TODO(lead): real picket-ipc client. Implement `DaemonClient` for a `PicketIpcClient` that:
-//   1. connects with `picket_ipc::Connection::connect(&picket_ipc::default_socket_path())`,
-//      sends `hello { protocol: PROTOCOL, role: ui, client: {name: "picket-app", version} }`,
-//      waits for `welcome`, then sends `subscribe`;
-//   2. keeps a local mirror of `{sessions, pending}` from the first `snapshot` and every
-//      later `session-updated` / `request-added` / `request-resolved`, so `snapshot()` is
-//      served from the mirror;
-//   3. re-broadcasts every daemon → UI message on the `subscribe()` channel;
-//   4. `respond()` sends `response { requestId, decision }` and resolves on the matching
-//      `ack` (Ok) or `error` (Err with the error message);
-//   5. on disconnect, broadcasts nothing further, makes `snapshot()` fail (the UI shows
-//      "Picket is offline") and reconnects with backoff, then broadcasts a fresh
-//      `Message::Snapshot` so the UI and tray resync.
-// Then swap `MockDaemonClient::with_demo()` for it in `lib.rs::run`.
+//! [`DaemonClient`] is what the Tauri commands and the event forwarder talk to. The real
+//! client is [`crate::ipc_client::IpcDaemonClient`]; [`MockDaemonClient`] serves scripted
+//! demo data (the same data as `src/lib/demo.ts`) when `PICKET_DEMO=1`.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -30,10 +15,7 @@ use picket_protocol::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use tokio::sync::broadcast;
-
-// The Phase 2 client (TODO(lead) above) is built on picket-ipc; keep the dependency linked.
-use picket_ipc as _;
+use tokio::sync::{broadcast, watch};
 
 /// What the `snapshot` command returns: the payload of a protocol `snapshot` message.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -64,6 +46,10 @@ pub trait DaemonClient: Send + Sync + 'static {
     fn respond(&self, request_id: String, decision: Decision) -> BoxFuture<'_, Result<(), String>>;
     /// Every daemon → UI message from now on (`session-updated`, `request-added`, …).
     fn subscribe(&self) -> broadcast::Receiver<Message>;
+    /// Whether the daemon is reachable right now; changes when it goes away or returns.
+    fn connection(&self) -> watch::Receiver<bool> {
+        watch::channel(true).1
+    }
 }
 
 /// In-memory stand-in for the daemon, with scripted demo data.

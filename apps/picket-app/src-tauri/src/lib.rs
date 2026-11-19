@@ -2,9 +2,10 @@
 //!
 //! UI contract (docs/contracts-phase1.md "UI app"): command `snapshot() -> Snapshot`,
 //! command `respond(requestId, decision)`, event `picket://message` carrying a protocol
-//! `Message`.
+//! `Message`, and event `picket://connection` carrying `{connected: bool}`.
 
 pub mod daemon;
+pub mod ipc_client;
 pub mod notify;
 pub mod tray;
 
@@ -12,6 +13,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use daemon::{DaemonClient, MockDaemonClient, Snapshot};
+use ipc_client::IpcDaemonClient;
 use notify::Notifier;
 use picket_protocol::Decision;
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
@@ -21,6 +23,8 @@ use tray::{PopoverState, TrayModel, WINDOW_LABEL};
 
 /// Event that carries one protocol `Message` to the webview.
 pub const MESSAGE_EVENT: &str = "picket://message";
+/// Event that tells the webview whether the daemon is reachable: `{"connected": bool}`.
+pub const CONNECTION_EVENT: &str = "picket://connection";
 
 /// The daemon client, shared by the commands and the forwarder.
 struct Client(Arc<dyn DaemonClient>);
@@ -51,20 +55,33 @@ async fn forward(app: AppHandle, client: Arc<dyn DaemonClient>) {
     tray::refresh(&app, &model);
     let mut notifier = Notifier::default();
 
+    let mut connection = client.connection();
+    let mut watching_connection = true;
+
     loop {
-        let msg = match rx.recv().await {
-            Ok(msg) => msg,
-            Err(RecvError::Lagged(_)) => {
-                // We missed messages: resync everyone from a fresh snapshot.
-                match client.snapshot().await {
-                    Ok(snap) => snap.into_message(),
-                    Err(_) => continue,
+        let msg = tokio::select! {
+            received = rx.recv() => match received {
+                Ok(msg) => msg,
+                Err(RecvError::Lagged(_)) => {
+                    // We missed messages: resync everyone from a fresh snapshot.
+                    match client.snapshot().await {
+                        Ok(snap) => snap.into_message(),
+                        Err(_) => continue,
+                    }
                 }
-            }
-            Err(RecvError::Closed) => {
-                model.connected = false;
+                Err(RecvError::Closed) => return,
+            },
+            changed = connection.changed(), if watching_connection => {
+                if changed.is_err() {
+                    // The client never reports connection changes (the demo).
+                    watching_connection = false;
+                    continue;
+                }
+                let connected = *connection.borrow_and_update();
+                let _ = app.emit(CONNECTION_EVENT, serde_json::json!({ "connected": connected }));
+                model.connected = connected;
                 tray::refresh(&app, &model);
-                return;
+                continue;
             }
         };
         let _ = app.emit(MESSAGE_EVENT, &msg);
@@ -120,10 +137,14 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
-            // TODO(lead): real picket-ipc client (see daemon.rs). Replace the mock here.
-            let mock = Arc::new(MockDaemonClient::with_demo());
-            tauri::async_runtime::spawn(mock.clone().play_demo(Duration::from_secs(20)));
-            let client: Arc<dyn DaemonClient> = mock;
+            // The real daemon by default; `PICKET_DEMO=1` shows scripted demo data instead.
+            let client: Arc<dyn DaemonClient> = if std::env::var_os("PICKET_DEMO").is_some() {
+                let mock = Arc::new(MockDaemonClient::with_demo());
+                tauri::async_runtime::spawn(mock.clone().play_demo(Duration::from_secs(20)));
+                mock
+            } else {
+                IpcDaemonClient::spawn(picket_ipc::default_socket_path())
+            };
             app.manage(Client(client.clone()));
 
             tray::create(app.handle(), &TrayModel::default())?;

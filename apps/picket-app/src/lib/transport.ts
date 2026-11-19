@@ -12,10 +12,27 @@ export interface Transport {
   snapshot(): Promise<Snapshot>;
   respond(requestId: string, decision: Decision): Promise<void>;
   onMessage(cb: (msg: Message) => void): Unsubscribe;
+  /** Daemon reachability changes. Optional: the mock is always connected. */
+  onConnection?(cb: (connected: boolean) => void): Unsubscribe;
 }
 
 /** Event name carrying one protocol `Message` from the Rust side. */
 export const MESSAGE_EVENT = "picket://message";
+/** Event name carrying `{ connected: boolean }` from the Rust side. */
+export const CONNECTION_EVENT = "picket://connection";
+
+function listenTo<T>(event: string, cb: (payload: T) => void): Unsubscribe {
+  let stop: (() => void) | undefined;
+  let cancelled = false;
+  listen<T>(event, (e) => cb(e.payload)).then((un) => {
+    if (cancelled) un();
+    else stop = un;
+  });
+  return () => {
+    cancelled = true;
+    stop?.();
+  };
+}
 
 export class TauriTransport implements Transport {
   snapshot(): Promise<Snapshot> {
@@ -27,17 +44,13 @@ export class TauriTransport implements Transport {
   }
 
   onMessage(cb: (msg: Message) => void): Unsubscribe {
-    let stop: (() => void) | undefined;
-    let cancelled = false;
-    listen<Message>(MESSAGE_EVENT, (e) => cb(e.payload)).then((un) => {
-      if (cancelled) un();
-      else stop = un;
-    });
-    return () => {
-      cancelled = true;
-      stop?.();
-    };
+    return listenTo<Message>(MESSAGE_EVENT, cb);
   }
+
+  onConnection(cb: (connected: boolean) => void): Unsubscribe {
+    return listenTo<{ connected: boolean }>(CONNECTION_EVENT, (p) => cb(p.connected));
+  }
+
 }
 
 const RESOLUTION: Record<Decision["kind"], Resolution> = {
