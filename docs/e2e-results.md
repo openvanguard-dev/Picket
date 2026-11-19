@@ -15,7 +15,7 @@ Date: 2026-11-19. Stack: `picket` (debug build at merge `f543abb`) + Claude Code
 
 ## Findings from this run
 - **Correction to spike finding 6:** Claude Code keeps a pending `PermissionRequest` hook alive only when the user answers **Yes** in the terminal. **No** and **Esc** kill it, and Picket's disconnect rule clears the card. Yes is cleared by exact `toolUseId` matching. The transcript watcher remains a safety net.
-- **Socket path length:** macOS limits Unix socket paths to about 104 bytes. A long `PICKET_HOME` makes the daemon and hooks fail (the hooks fail open). The default `~/.picket/picket.sock` is fine. TODO: `picket daemon` and `picket doctor` should explain this clearly, and the README should mention it.
+- **Socket path length:** macOS limits Unix socket paths to about 104 bytes. A long `PICKET_HOME` makes the daemon and hooks fail (the hooks fail open). The default `~/.picket/picket.sock` is fine. Fixed: `picket-ipc` now reports a readable error naming the limit and the fix, and the README mentions it.
 
 ## Live run with the tray app (2026-11-19)
 Real `picket-app` (`pnpm tauri dev`) + real daemon (started by the app) + Claude Code 2.1.328 in the scratch project; a person clicked the popover.
