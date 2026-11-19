@@ -29,7 +29,12 @@ struct Cli {
 #[derive(Debug, Subcommand)]
 enum Cmd {
     /// Run the daemon in the foreground until SIGINT/SIGTERM.
-    Daemon,
+    Daemon {
+        /// Seconds Claude's questions wait for an answer in Picket before going back to
+        /// the terminal (the terminal is held meanwhile). 0 = always answer in the terminal.
+        #[arg(long, default_value_t = daemon::DEFAULT_QUESTION_WAIT.as_secs())]
+        question_wait: u64,
+    },
     /// Agent hook entry point: reads the hook JSON on stdin, always exits 0.
     Hook {
         /// Agent id, e.g. `claude`.
@@ -120,7 +125,9 @@ fn main() -> ExitCode {
     };
     let result = rt.block_on(async {
         match cli.cmd {
-            Cmd::Daemon => daemon::run(&socket).await,
+            Cmd::Daemon { question_wait } => {
+                daemon::run(&socket, std::time::Duration::from_secs(question_wait)).await
+            }
             Cmd::Hook { .. } => Ok(()),
             Cmd::Ctl { cmd } => match cmd {
                 CtlCmd::List { json } => ctl::list(&socket, json).await,
@@ -166,7 +173,7 @@ fn init_logging(cmd: &Cmd) {
                 .try_init();
         }
         (None, Cmd::Hook { .. }) => {}
-        (None, Cmd::Daemon) => {
+        (None, Cmd::Daemon { .. }) => {
             let _ = builder.with_env_filter(EnvFilter::new("info")).try_init();
         }
         (None, _) => {

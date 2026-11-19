@@ -27,7 +27,7 @@ Each agent hook runs a short `picket hook` process. It forwards the event to the
 
 Good to know:
 - **Starting the daemon:** the tray app starts `picket daemon` when none is running, and the daemon keeps running after the app quits. Without the app, start it yourself with `picket daemon`. If no daemon is running, hooks do nothing and your terminal prompts work as usual.
-- **Your terminal still works:** permission prompts stay live in the terminal while Picket shows them, so answer wherever is closer. Claude's multiple-choice questions wait for Picket for up to 2 minutes, then go back to the terminal.
+- **Your terminal still works:** permission prompts stay live in the terminal while Picket shows them, so answer wherever is closer. Claude Code can show a multiple-choice question in only one place at a time, so Picket shows it first for up to 30 seconds (`picket daemon --question-wait <seconds>`; `0` means always the terminal). **Answer in terminal** on the card hands it over at once.
 - **Auto mode:** if Claude Code runs in `auto` permission mode, or your settings pre-approve tools (for example `Bash(*)`), you'll rarely see permission cards. `picket doctor` tells you.
 - **Socket path length:** macOS allows at most 103 bytes for the socket path. The default `~/.picket/picket.sock` is fine; keep any custom `PICKET_HOME` short.
 

@@ -79,7 +79,7 @@ Decision =
 1. **Fail open.** The hook prints nothing and exits 0 when the daemon is unreachable, on `cancel`, on `defer`, on timeout, or on any error. The agent's own terminal prompt is always the fallback. A hook never blocks longer than its request's `timeoutMs`.
 2. **Per-kind blocking budget.** Some agent hooks block the terminal while they wait; Claude's AskUserQuestion is one (spike finding 9).
    - `permission` (non-blocking for the terminal): default `timeoutMs` 600 000; installed hook timeout 610 s.
-   - `question` and `plan` (they block the terminal): default `timeoutMs` 120 000; installed hook timeout 130 s.
+   - `question` and `plan` (they block the terminal): hook default `timeoutMs` 120 000 and installed hook timeout 130 s. The daemon caps the wait with `--question-wait` (default **30 s**; `0` = defer at once, so the user answers in the terminal) and rewrites `timeoutMs` before broadcasting, so UIs show the real countdown. The UI's "Answer in terminal" (`defer`) releases the terminal at once.
    - **If no `ui` subscriber is connected when a blocking request arrives, the daemon immediately answers `decision: {kind: "defer"}`**, so the terminal is never held hostage while nobody is watching.
 3. **Never auto-allow.** Only an explicit `response` from a UI or ctl client produces `allow`, `deny` or `answer`.
 4. **One resolution.** The first `response` wins. Later responses get `error: already-resolved`.

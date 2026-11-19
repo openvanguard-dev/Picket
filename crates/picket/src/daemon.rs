@@ -33,11 +33,15 @@ type Tx = mpsc::UnboundedSender<Message>;
 type SessionKey = (String, String);
 
 /// Runs the daemon in the foreground until SIGINT/SIGTERM.
-pub async fn run(socket: &Path) -> anyhow::Result<()> {
+/// How long blocking requests (questions, plans) wait for a UI before going back to the
+/// terminal. The agent's terminal is held while they wait (spec/protocol.md §5 rule 2).
+pub const DEFAULT_QUESTION_WAIT: Duration = Duration::from_secs(30);
+
+pub async fn run(socket: &Path, question_wait: Duration) -> anyhow::Result<()> {
     let listener = Listener::bind(socket)
         .map_err(|e| anyhow::anyhow!("cannot listen on {}: {e}", socket.display()))?;
     tracing::info!(socket = %socket.display(), "picket daemon listening");
-    let daemon = Daemon::new();
+    let daemon = Daemon::with_question_wait(question_wait);
     let next_conn = AtomicU64::new(1);
 
     #[cfg(unix)]
@@ -208,12 +212,20 @@ struct State {
 /// Shared daemon state.
 pub(crate) struct Daemon {
     state: Mutex<State>,
+    /// Upper bound on how long a blocking request may hold the agent's terminal.
+    question_wait: Duration,
 }
 
 impl Daemon {
+    #[cfg(test)]
     fn new() -> Arc<Daemon> {
+        Self::with_question_wait(DEFAULT_QUESTION_WAIT)
+    }
+
+    fn with_question_wait(question_wait: Duration) -> Arc<Daemon> {
         Arc::new(Daemon {
             state: Mutex::new(State::default()),
+            question_wait,
         })
     }
 
@@ -388,8 +400,14 @@ impl Daemon {
         }
         tracing::info!(id = %req.id, kind = ?req.kind, session = %key.1, "request");
 
-        // Rule 2: blocking kinds defer at once when nobody is watching.
-        if req.kind.blocks_terminal() && !st.has_ui() {
+        // Blocking kinds hold the terminal: cap their wait, so the UI's countdown is right too.
+        if req.kind.blocks_terminal() {
+            let cap = u64::try_from(self.question_wait.as_millis()).unwrap_or(u64::MAX);
+            req.timeout_ms = req.timeout_ms.min(cap);
+        }
+
+        // Rule 2: blocking kinds defer at once when nobody is watching (or the wait is 0).
+        if req.kind.blocks_terminal() && (!st.has_ui() || req.timeout_ms == 0) {
             tracing::info!(id = %req.id, "no UI connected, deferring");
             let _ = tx.send(Message::Decision {
                 request_id: req.id.clone(),
@@ -919,5 +937,47 @@ mod tests {
         ));
         d.disconnected(1);
         assert!(d.lock().pending.is_empty());
+    }
+
+    fn question(id: &str) -> Request {
+        Request {
+            kind: RequestKind::Question,
+            timeout_ms: 120_000,
+            permission: None,
+            question: Some(picket_protocol::QuestionSet { questions: vec![] }),
+            ..perm(id, "q", "")
+        }
+    }
+
+    #[tokio::test]
+    async fn question_wait_caps_and_zero_defers() {
+        let (utx, mut urx) = mpsc::unbounded_channel();
+        let (htx, mut hrx) = mpsc::unbounded_channel();
+
+        // With a UI watching, the 120 s question is capped to the 30 s default.
+        let d = Daemon::new();
+        d.handle(9, &Role::Ui, &utx, Message::Subscribe);
+        d.on_request(1, &htx, question("q1"));
+        assert_eq!(d.lock().pending["q1"].request.timeout_ms, 30_000);
+        assert!(drain(&mut hrx).is_empty(), "hook keeps waiting");
+        assert!(drain(&mut urx).iter().any(|m| matches!(m,
+            Message::RequestAdded { request } if request.timeout_ms == 30_000)));
+
+        // A wait of 0 sends questions straight back to the terminal, even with a UI.
+        let d = Daemon::with_question_wait(Duration::ZERO);
+        d.handle(9, &Role::Ui, &utx, Message::Subscribe);
+        d.on_request(1, &htx, question("q2"));
+        assert!(matches!(
+            drain(&mut hrx).as_slice(),
+            [Message::Decision {
+                decision: Decision::Defer,
+                ..
+            }]
+        ));
+        assert!(!d.lock().pending.contains_key("q2"));
+
+        // Permissions are never capped: the terminal stays usable while they wait.
+        d.on_request(1, &htx, perm("p1", "s", "ls"));
+        assert_eq!(d.lock().pending["p1"].request.timeout_ms, 60_000);
     }
 }

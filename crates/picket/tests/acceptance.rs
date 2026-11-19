@@ -98,7 +98,8 @@ fn ask(payload: Value, flags: &[&str]) -> Value {
     let hook = env.hook("PreToolUse", &payload);
     let req = w.request_added();
     assert_eq!(req["kind"], "question");
-    assert_eq!(req["timeoutMs"], 120_000);
+    // The daemon caps the 120 s question wait to its default 30 s (--question-wait).
+    assert_eq!(req["timeoutMs"], 30_000);
     assert_eq!(env.list()["sessions"][0]["state"], "asking");
     let ans = env.answer(req["id"].as_str().unwrap(), flags);
     assert!(

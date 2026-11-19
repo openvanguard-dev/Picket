@@ -36,7 +36,7 @@ Each row is required. A compatible UI must show the text label and the icon with
 | `plan-review` | Reading glasses, holding a scroll, eyes reading. | Plan ready for review | scroll | `lantern` | "Claude has a plan for api-service. Take a look before it starts." |
 | `done` | Happy, eyes closed in a smile, paws up, sparkles. | Done | check | `signal-green` | "Claude finished in api-service." |
 | `denied` | Firm and calm, level brows, paw raised "stop". | Denied | raised hand | `signal-red` | "You said no. Claude won't run that command." |
-| `timeout` | Sheepish, half-lidded eyes, small tilt, hourglass. | Timed out | hourglass | `fog` / `text.secondary` | "No answer after 2 minutes, so the question went back to your terminal." |
+| `timeout` | Sheepish, half-lidded eyes, small tilt, hourglass. | Timed out | hourglass | `fog` / `text.secondary` | "No answer after 30 seconds, so the question went back to your terminal." (use the request's actual wait) |
 | `error` | Worried, ears down, worried brows, sweat drop. | Something went wrong | warning triangle | `signal-red` | "Picket couldn't read this session. Your terminal still works as usual." |
 | `offline` | Worried, ears down, unplugged cable. | Picket is offline | unplugged cable | `fog` / `text.secondary` | "Picket's background service isn't running. Questions go to your terminal until it's back." |
 | `no-sessions` | Curled up asleep, "z z", slow breathing. | No sessions | moon | `fog` / `text.secondary` | "No coding agents are running. Start one in your terminal and Pip will keep watch." |
