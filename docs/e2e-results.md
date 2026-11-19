@@ -16,3 +16,21 @@ Date: 2026-11-19. Stack: `picket` (debug build at merge `f543abb`) + Claude Code
 ## Findings from this run
 - **Correction to spike finding 6:** Claude Code keeps a pending `PermissionRequest` hook alive only when the user answers **Yes** in the terminal. **No** and **Esc** kill it, and Picket's disconnect rule clears the card. Yes is cleared by exact `toolUseId` matching. The transcript watcher remains a safety net.
 - **Socket path length:** macOS limits Unix socket paths to about 104 bytes. A long `PICKET_HOME` makes the daemon and hooks fail (the hooks fail open). The default `~/.picket/picket.sock` is fine. TODO: `picket daemon` and `picket doctor` should explain this clearly, and the README should mention it.
+
+## Live run with the tray app (2026-11-19)
+Real `picket-app` (`pnpm tauri dev`) + real daemon (started by the app) + Claude Code 2.1.328 in the scratch project; a person clicked the popover.
+
+| # | Scenario | Result |
+|---|---|---|
+| L1 | App starts the daemon when none runs | ✅ `picket daemon` started, socket 0600 |
+| L2 | Notification for a waiting permission | ✅ macOS notification shown (after the user allowed notifications) |
+| L3 | Popover card → **Allow** | ✅ `decision="allow"`; Claude: "Allowed by PermissionRequest hook"; file written |
+| L4 | Question card → answer within 30 s | ✅ answered after 27 s; Claude: "Which colour should Pip wear? → Navy" |
+
+Bugs found and fixed during the run:
+- **Popover opened on the wrong display.** With a 2× built-in display and a 1× external one, the positioner placed the popover using the wrong display's scale. The fix: `tray::popover_origin` places it in points on the clicked display (unit-tested with mixed scales).
+- **`~/.picket` was created 755 by the app's launcher.** It is now created 0700 (tested).
+- **No daemon autostart.** The tray app now starts `picket daemon` (fixed earlier in this phase).
+- **Test-harness note:** text typed into a Claude session while its permission dialog is still showing answers the dialog. That made one run look like "no card arrived". Always clear the dialog first.
+
+Debugging aid: run the app with `PICKET_APP_DEBUG=1` to trace tray clicks, focus changes, popover placement and forwarded messages on stderr.

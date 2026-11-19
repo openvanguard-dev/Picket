@@ -13,8 +13,7 @@ use std::time::{Duration, Instant};
 use picket_protocol::{Message, SessionState};
 use tauri::image::Image;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, Runtime};
-use tauri_plugin_positioner::{Position, WindowExt};
+use tauri::{AppHandle, LogicalPosition, Manager, PhysicalPosition, Rect, Runtime};
 
 use crate::daemon::Snapshot;
 
@@ -139,15 +138,15 @@ pub fn create<R: Runtime>(app: &AppHandle<R>, model: &TrayModel) -> tauri::Resul
         .tooltip(model.tooltip())
         .show_menu_on_left_click(false)
         .on_tray_icon_event(|tray, event| {
-            let app = tray.app_handle();
-            tauri_plugin_positioner::on_tray_event(app, &event);
             if let TrayIconEvent::Click {
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
+                position,
+                rect,
                 ..
             } = event
             {
-                toggle_popover(app);
+                toggle_popover(tray.app_handle(), position, rect);
             }
         })
         .build(app)
@@ -185,10 +184,22 @@ pub fn popover_visible<R: Runtime>(app: &AppHandle<R>) -> bool {
         .unwrap_or(false)
 }
 
-fn toggle_popover<R: Runtime>(app: &AppHandle<R>) {
+/// Debug trace on stderr when `PICKET_APP_DEBUG` is set.
+pub fn trace(what: &str) {
+    if std::env::var_os("PICKET_APP_DEBUG").is_some() {
+        eprintln!("[picket-app] {what}");
+    }
+}
+
+fn toggle_popover<R: Runtime>(app: &AppHandle<R>, click: PhysicalPosition<f64>, icon: Rect) {
     let Some(win) = app.get_webview_window(WINDOW_LABEL) else {
+        trace("tray click: no popover window");
         return;
     };
+    trace(&format!(
+        "tray click: visible={:?}",
+        win.is_visible().unwrap_or(false)
+    ));
     if win.is_visible().unwrap_or(false) {
         hide_popover(app);
         return;
@@ -198,17 +209,119 @@ fn toggle_popover<R: Runtime>(app: &AppHandle<R>) {
         .and_then(|s| *s.hidden_at.lock().expect("popover state poisoned"))
         .is_some_and(|t| t.elapsed() < REOPEN_GUARD);
     if just_hidden {
+        trace("tray click ignored: popover was hidden a moment ago");
         return;
     }
-    // Centred under the tray icon, kept on screen near the display edges.
-    let _ = win.move_window_constrained(Position::TrayCenter);
-    let _ = win.show();
-    let _ = win.set_focus();
+    // Centred under the tray icon, on the display that was clicked.
+    let displays: Vec<Display> = app
+        .available_monitors()
+        .unwrap_or_default()
+        .iter()
+        .map(|m| Display {
+            x: f64::from(m.position().x),
+            y: f64::from(m.position().y),
+            w: f64::from(m.size().width),
+            h: f64::from(m.size().height),
+            scale: m.scale_factor(),
+        })
+        .collect();
+    let icon_bottom =
+        icon.position.to_physical::<f64>(1.0).y + icon.size.to_physical::<f64>(1.0).height;
+    let size = win
+        .outer_size()
+        .ok()
+        .zip(win.scale_factor().ok())
+        .map(|(s, f)| (f64::from(s.width) / f, f64::from(s.height) / f))
+        .unwrap_or((380.0, 560.0));
+    if let Some((x, y)) = popover_origin((click.x, click.y), icon_bottom, &displays, size) {
+        trace(&format!("popover at {x:.0},{y:.0} pt"));
+        let _ = win.set_position(LogicalPosition::new(x, y));
+    }
+    let shown = win.show();
+    let focused = win.set_focus();
+    trace(&format!("popover show={shown:?} focus={focused:?}"));
+}
+
+/// A display as `tao` reports it on macOS: origin and size in physical pixels, i.e.
+/// points × that display's own scale factor.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Display {
+    pub x: f64,
+    pub y: f64,
+    pub w: f64,
+    pub h: f64,
+    pub scale: f64,
+}
+
+/// Gap between the menu bar and the popover, and from the screen edges, in points.
+const POPOVER_GAP: f64 = 6.0;
+
+/// Top-left corner for the popover, in points (macOS's global coordinate space).
+///
+/// The tray reports the click and the icon in physical pixels of the display holding the
+/// icon (points × that display's scale), so each display is tested in its own scale. This
+/// keeps the popover on the clicked display when displays have different scales, which a
+/// single window-wide scale factor gets wrong.
+pub fn popover_origin(
+    click: (f64, f64),
+    icon_bottom: f64,
+    displays: &[Display],
+    size: (f64, f64),
+) -> Option<(f64, f64)> {
+    displays.iter().find_map(|d| {
+        let (cx, cy) = (click.0 / d.scale, click.1 / d.scale);
+        let (left, top) = (d.x / d.scale, d.y / d.scale);
+        let (right, bottom) = (left + d.w / d.scale, top + d.h / d.scale);
+        if cx < left || cx >= right || cy < top || cy >= bottom {
+            return None;
+        }
+        let x = (cx - size.0 / 2.0).clamp(left + POPOVER_GAP, right - size.0 - POPOVER_GAP);
+        let y = icon_bottom / d.scale + POPOVER_GAP;
+        Some((x, y.min(bottom - size.1).max(top)))
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Built-in Retina display (1470×956 pt at 2×) with a 1080p display (1×) to its right.
+    const BUILT_IN: Display = Display {
+        x: 0.0,
+        y: 0.0,
+        w: 2940.0,
+        h: 1912.0,
+        scale: 2.0,
+    };
+    const EXTERNAL: Display = Display {
+        x: 1470.0,
+        y: 0.0,
+        w: 1920.0,
+        h: 1080.0,
+        scale: 1.0,
+    };
+
+    #[test]
+    fn popover_opens_under_the_icon_on_the_clicked_display() {
+        let displays = [BUILT_IN, EXTERNAL];
+        // Icon at x=3000 pt on the external display: physical = points × 1.
+        let (x, y) = popover_origin((3000.0, 12.0), 24.0, &displays, (380.0, 560.0)).unwrap();
+        assert!(
+            (1470.0..3390.0).contains(&x),
+            "x={x} must be on the external display"
+        );
+        assert_eq!((x, y), (2810.0, 30.0));
+        // Icon at x=1200 pt on the built-in display: physical = points × 2.
+        let (x, y) = popover_origin((2400.0, 24.0), 74.0, &displays, (380.0, 560.0)).unwrap();
+        assert_eq!((x, y), (1010.0, 43.0));
+        // Near a display edge it is kept on that display.
+        let (x, _) = popover_origin((3380.0, 12.0), 24.0, &displays, (380.0, 560.0)).unwrap();
+        assert_eq!(x, 3390.0 - 380.0 - POPOVER_GAP);
+        assert_eq!(
+            popover_origin((9999.0, 9999.0), 0.0, &displays, (380.0, 560.0)),
+            None
+        );
+    }
     use crate::daemon::demo_snapshot;
     use picket_protocol::{Resolution, SessionView};
 

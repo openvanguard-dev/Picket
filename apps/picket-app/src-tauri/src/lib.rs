@@ -85,6 +85,7 @@ async fn forward(app: AppHandle, client: Arc<dyn DaemonClient>) {
                 continue;
             }
         };
+        tray::trace(&format!("forward to webview: {}", message_type(&msg)));
         let _ = app.emit(MESSAGE_EVENT, &msg);
         model.apply(&msg);
         tray::refresh(&app, &model);
@@ -92,6 +93,13 @@ async fn forward(app: AppHandle, client: Arc<dyn DaemonClient>) {
             notify(&app, &note);
         }
     }
+}
+
+fn message_type(msg: &picket_protocol::Message) -> String {
+    serde_json::to_value(msg)
+        .ok()
+        .and_then(|v| v.get("type").and_then(|t| t.as_str()).map(str::to_owned))
+        .unwrap_or_default()
 }
 
 fn notify(app: &AppHandle, note: &notify::Note) {
@@ -121,6 +129,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![snapshot, respond])
         .on_window_event(|window, event| {
             if window.label() == WINDOW_LABEL {
+                tray::trace(&format!("window event: {event:?}"));
                 match event {
                     // A popover closes when it loses focus.
                     WindowEvent::Focused(false) => tray::hide_popover(window.app_handle()),

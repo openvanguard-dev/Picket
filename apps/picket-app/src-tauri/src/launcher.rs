@@ -14,7 +14,7 @@ pub fn ensure_daemon(socket: &Path, home: &Path) -> Option<PathBuf> {
     }
     let bin = find_picket()?;
     let logs = home.join("logs");
-    std::fs::create_dir_all(&logs).ok()?;
+    create_private_dir(&logs).ok()?;
     let log = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -30,6 +30,16 @@ pub fn ensure_daemon(socket: &Path, home: &Path) -> Option<PathBuf> {
         .spawn()
         .ok()?;
     Some(bin)
+}
+
+/// Creates `dir` and any missing parents with owner-only access (0700 on Unix), matching
+/// what the daemon expects for `PICKET_HOME`.
+fn create_private_dir(dir: &Path) -> std::io::Result<()> {
+    let mut builder = std::fs::DirBuilder::new();
+    builder.recursive(true);
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    builder.create(dir)
 }
 
 #[cfg(unix)]
@@ -109,6 +119,11 @@ mod tests {
         let args = std::fs::read_to_string(&marker).unwrap();
         assert!(args.starts_with("daemon --socket"));
         assert!(dir.join("logs/daemon.log").exists());
+        use std::os::unix::fs::MetadataExt;
+        assert_eq!(
+            std::fs::metadata(dir.join("logs")).unwrap().mode() & 0o777,
+            0o700
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
