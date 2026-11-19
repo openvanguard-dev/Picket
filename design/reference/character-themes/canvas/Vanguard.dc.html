@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vanguard character sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#245AB0}a:hover{color:#1B2A42}
+.pip .c-fur{fill:var(--pip-fur,#C8935A)}
+.pip .c-shade{fill:var(--pip-fur-shade,#A87443)}
+.pip .c-belly{fill:var(--pip-belly,#EED3AE)}
+.pip .c-mask{fill:var(--pip-mask,#5A3A22)}
+.pip .c-eye{fill:var(--pip-eye,#1A1210)}
+.pip .c-glint{fill:#FFFFFF}
+.pip .c-nose{fill:var(--pip-nose,#3A2416)}
+.pip .c-line{fill:var(--pip-line,#2B1B10)}
+.pip .c-blush{fill:var(--pip-blush,#E9A48A);opacity:.85}
+.pip .c-lantern{fill:#F2A93B}
+.pip .c-glow{fill:#FFE3A3}
+.pip .c-metal{fill:#3B4A63}
+.pip .c-shadow{fill:#2B1B10;opacity:.12}
+.pip .s-line{fill:none;stroke:var(--pip-line,#2B1B10);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pip .s-eye{fill:none;stroke:var(--pip-eye,#1A1210);stroke-width:2.6;stroke-linecap:round}
+.pip .s-brow{fill:none;stroke:var(--pip-line,#2B1B10);stroke-width:2.4;stroke-linecap:round}
+.pip .s-arm{fill:none;stroke:var(--pip-fur-shade,#A87443);stroke-width:8;stroke-linecap:round}
+.pip .s-metal{fill:none;stroke:#3B4A63;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pip .o-metal{stroke:#3B4A63;stroke-width:1.6}
+</style>
+</helmet>
+<div style="width: 1680px; min-height: 1120px; box-sizing: border-box; padding: 48px; background: #F4F6FA; color: #0F1B2D; font-family: Inter, ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column; gap: 32px">
+<header style="display: flex; flex-direction: column; gap: 8px; max-width: 820px">
+<p style="margin: 0; font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: #8A4E00">Variant 06 · Ancient army</p>
+<h1 style="margin: 0; font-size: 40px; line-height: 46px; font-weight: 700; letter-spacing: -0.01em">Vanguard</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: #47546B">Pip as the soldier at the front of the line, in a chunky, readable style like classic real-time strategy units. The kit mixes Greek and Roman cues and keeps the Night Watch lantern on the shield.</p>
+</header>
+
+<div style="display: flex; gap: 32px; align-items: flex-start">
+
+<!-- left column: hero + sizes -->
+<div style="width: 620px; flex: none; display: flex; flex-direction: column; gap: 16px">
+<div style="height: 620px; border-radius: 16px; background: #0F1B2D; box-shadow: 0 4px 12px rgba(15,27,45,.10), 0 1px 3px rgba(15,27,45,.06); display: flex; align-items: center; justify-content: center; position: relative">
+<p style="margin: 0; position: absolute; left: 24px; top: 20px; font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: #A6B2C7">Hold the line</p>
+<svg class="pip" viewBox="0 0 160 160" width="540" height="540" role="img" aria-label="Vanguard Pip standing at rest: red-crested bronze helmet, breastplate, red cloak, round lantern shield and a tall spear">
+<circle cx="80" cy="84" r="74" fill="#F2A93B" opacity="0.07"></circle>
+<ellipse cx="80" cy="149" rx="54" ry="5" fill="#000000" opacity="0.35"></ellipse>
+<path class="c-shade" d="M94 132 C110 152 134 150 140 122 C141 118 137 117 136 121 C130 140 112 142 100 128 Z"></path>
+<path class="c-mask" d="M140 122 C141 116 136 115 135.6 121.5 C135.4 125 139.4 125.5 140 122 Z"></path>
+<path d="M63 82 C50 98 42 124 43 146 L117 146 C118 124 110 98 97 82 Z" fill="#9E2B25"></path>
+<path d="M50 112 Q48 128 50 144 M110 112 Q112 128 110 144" stroke="#6E1B17" stroke-width="2" fill="none" stroke-linecap="round"></path>
+<path d="M117 151 L117 28" stroke="#8A5A30" stroke-width="3.6" stroke-linecap="round"></path>
+<rect x="114.6" y="146" width="4.8" height="7" rx="1.2" fill="#94672A"></rect>
+<rect x="114.4" y="24" width="5.2" height="6" rx="1" fill="#C99A45"></rect>
+<path d="M117 3 C122 11 122.5 18 117 26 C111.5 18 112 11 117 3 Z" fill="#B7C1CF"></path>
+<path d="M117 6.5 V23" stroke="#7E8BA0" stroke-width="1.2" stroke-linecap="round"></path>
+<path class="c-fur" d="M80 70 C96 70 104 92 105 116 C106 136 97 147 80 147 C63 147 54 136 55 116 C56 92 64 70 80 70 Z"></path>
+<ellipse class="c-shade" cx="68.5" cy="147" rx="10" ry="4.5"></ellipse>
+<ellipse class="c-shade" cx="91.5" cy="147" rx="10" ry="4.5"></ellipse>
+<path d="M61 145.5 L76 145.5 M84 145.5 L99 145.5" stroke="#553119" stroke-width="1.6" stroke-linecap="round"></path>
+<rect x="58.5" y="119" width="6.6" height="17" rx="2" fill="#7A4A28"></rect>
+<rect x="65.8" y="119" width="6.6" height="18" rx="2" fill="#553119"></rect>
+<rect x="73.1" y="119" width="6.6" height="18.5" rx="2" fill="#7A4A28"></rect>
+<rect x="80.4" y="119" width="6.6" height="18.5" rx="2" fill="#553119"></rect>
+<rect x="87.7" y="119" width="6.6" height="18" rx="2" fill="#7A4A28"></rect>
+<rect x="95" y="119" width="6.6" height="17" rx="2" fill="#553119"></rect>
+<path d="M64 81 C71 77.5 89 77.5 96 81 C101.5 92 104 106 104 120 C95 124.5 65 124.5 56 120 C56 106 58.5 92 64 81 Z" fill="#C99A45"></path>
+<path d="M67 95 Q73.5 100.5 80 95.5 Q86.5 100.5 93 95" stroke="#94672A" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+<path d="M80 99 V115 M74 106 Q80 108 86 106 M74.5 112.5 Q80 114.5 85.5 112.5" stroke="#94672A" stroke-width="1.5" fill="none" stroke-linecap="round"></path>
+<path d="M88 87 Q93 85 96 88" stroke="#EBC77A" stroke-width="2" fill="none" stroke-linecap="round"></path>
+<path d="M56 118.5 Q80 125 104 118.5 L104 123.5 Q80 130 56 123.5 Z" fill="#553119"></path>
+<rect x="76.5" y="121.5" width="7" height="5.5" rx="1" fill="#EBC77A"></rect>
+<ellipse cx="62" cy="86" rx="8" ry="6" fill="#94672A" transform="rotate(-25 62 86)"></ellipse>
+<ellipse cx="98" cy="86" rx="8" ry="6" fill="#94672A" transform="rotate(25 98 86)"></ellipse>
+<path class="s-arm" d="M98 88 L113 99"></path>
+<circle class="c-shade" cx="117" cy="100" r="5.5"></circle>
+<path class="s-arm" d="M62 88 L54 104"></path>
+<circle cx="46" cy="116" r="23" fill="#94672A"></circle>
+<circle cx="46" cy="116" r="20.5" fill="#C99A45"></circle>
+<circle cx="46" cy="116" r="17" fill="#1B2A42"></circle>
+<path d="M31 102 Q37 96.5 46 95.5" stroke="#EBC77A" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+<circle cx="64.8" cy="116" r="1.1" fill="#EBC77A"></circle><circle cx="59.3" cy="129.3" r="1.1" fill="#EBC77A"></circle><circle cx="46" cy="134.8" r="1.1" fill="#EBC77A"></circle><circle cx="32.7" cy="129.3" r="1.1" fill="#EBC77A"></circle><circle cx="27.2" cy="116" r="1.1" fill="#EBC77A"></circle><circle cx="59.3" cy="102.7" r="1.1" fill="#EBC77A"></circle>
+<circle cx="46" cy="116.5" r="10" fill="#F2A93B" opacity="0.18"></circle>
+<path d="M42 107 Q46 101.5 50 107" stroke="#F2A93B" stroke-width="1.6" fill="none" stroke-linecap="round"></path>
+<rect x="40.5" y="106.5" width="11" height="3" rx="1.2" fill="#F2A93B"></rect>
+<rect x="41.5" y="109.5" width="9" height="11" rx="2.2" fill="#F2A93B"></rect>
+<path d="M46 111.5 Q49 115 46 118.5 Q43 115 46 111.5 Z" fill="#1B2A42"></path>
+<rect x="40.5" y="120.5" width="11" height="2.6" rx="1" fill="#F2A93B"></rect>
+<path class="c-fur" d="M80 28 C100 28 106 42 104 56 C102 70 90 84 80 85 C70 84 58 70 56 56 C54 42 60 28 80 28 Z"></path>
+<ellipse class="c-belly" cx="80" cy="70" rx="12" ry="13"></ellipse>
+<ellipse class="c-mask" cx="68" cy="54.5" rx="8.5" ry="7" transform="rotate(-28 68 54.5)"></ellipse>
+<ellipse class="c-mask" cx="92" cy="54.5" rx="8.5" ry="7" transform="rotate(28 92 54.5)"></ellipse>
+<circle class="c-eye" cx="68" cy="54" r="3.9"></circle><circle class="c-glint" cx="69.4" cy="52.5" r="1.3"></circle>
+<circle class="c-eye" cx="92" cy="54" r="3.9"></circle><circle class="c-glint" cx="93.4" cy="52.5" r="1.3"></circle>
+<path class="c-nose" d="M75.5 66 Q80 63.5 84.5 66 Q83 70.5 80 71 Q77 70.5 75.5 66 Z"></path>
+<path class="s-line" d="M80 71 V74.5 M75.5 76.5 Q80 79 84.5 76.5"></path>
+<path d="M50 27 C53 4 107 4 110 27 C101 19.5 59 19.5 50 27 Z" fill="#B8322A"></path>
+<path d="M58 22 Q60 13 67 9.5 M66 19.5 Q68 11 74 8 M80 18.5 V7 M94 19.5 Q92 11 86 8 M102 22 Q100 13 93 9.5" stroke="#7E1F1A" stroke-width="1.5" fill="none" stroke-linecap="round"></path>
+<rect x="76" y="19" width="8" height="7" rx="1.5" fill="#94672A"></rect>
+<path d="M54.5 48 C52.5 33 62 23.5 80 23.5 C98 23.5 107.5 33 105.5 48 C99 41.5 90 38.5 80 38.5 C70 38.5 61 41.5 54.5 48 Z" fill="#C99A45"></path>
+<path d="M55 47.5 C61 40.5 70 37.5 80 37.5 C90 37.5 99 40.5 105 47.5" stroke="#94672A" stroke-width="3.4" fill="none" stroke-linecap="round"></path>
+<path d="M64 33 Q71 27.5 79 27" stroke="#EBC77A" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+<path d="M54.8 46 C53 55 55 64.5 61.5 70.5 C64.5 66 64.6 57.5 62.2 49.5 C60 47.5 57 46.5 54.8 46 Z" fill="#C99A45" stroke="#94672A" stroke-width="1.4" stroke-linejoin="round"></path>
+<path d="M105.2 46 C107 55 105 64.5 98.5 70.5 C95.5 66 95.4 57.5 97.8 49.5 C100 47.5 103 46.5 105.2 46 Z" fill="#C99A45" stroke="#94672A" stroke-width="1.4" stroke-linejoin="round"></path>
+<circle cx="58.6" cy="55" r="1.2" fill="#EBC77A"></circle><circle cx="101.4" cy="55" r="1.2" fill="#EBC77A"></circle>
+<path class="s-brow" d="M63 46.5 L73 48.5 M97 46.5 L87 48.5"></path>
+</svg>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; padding: 16px 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 260px">
+<p style="margin: 0; font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: #47546B">Small sizes</p>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">The crest fan and spear keep the silhouette readable when Pip is shrunk into a row or list.</p>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<svg viewBox="0 0 160 160" width="64" height="64" class="pip" aria-hidden="true">
+<path class="c-shade" d="M94 132 C110 152 134 150 140 122 C141 118 137 117 136 121 C130 140 112 142 100 128 Z"></path>
+<path d="M63 82 C50 98 42 124 43 146 L117 146 C118 124 110 98 97 82 Z" fill="#9E2B25"></path>
+<path d="M117 151 L117 28" stroke="#8A5A30" stroke-width="3.6" stroke-linecap="round"></path>
+<path d="M117 3 C122 11 122.5 18 117 26 C111.5 18 112 11 117 3 Z" fill="#B7C1CF"></path>
+<path class="c-fur" d="M80 70 C96 70 104 92 105 116 C106 136 97 147 80 147 C63 147 54 136 55 116 C56 92 64 70 80 70 Z"></path>
+<rect x="58.5" y="119" width="43" height="18" rx="2" fill="#7A4A28"></rect>
+<path d="M64 81 C71 77.5 89 77.5 96 81 C101.5 92 104 106 104 120 C95 124.5 65 124.5 56 120 C56 106 58.5 92 64 81 Z" fill="#C99A45"></path>
+<circle class="c-shade" cx="117" cy="100" r="5.5"></circle>
+<circle cx="46" cy="116" r="23" fill="#94672A"></circle>
+<circle cx="46" cy="116" r="17" fill="#1B2A42"></circle>
+<rect x="41.5" y="108" width="9" height="13" rx="2.2" fill="#F2A93B"></rect>
+<path class="c-fur" d="M80 28 C100 28 106 42 104 56 C102 70 90 84 80 85 C70 84 58 70 56 56 C54 42 60 28 80 28 Z"></path>
+<ellipse class="c-belly" cx="80" cy="70" rx="12" ry="13"></ellipse>
+<ellipse class="c-mask" cx="68" cy="54.5" rx="8.5" ry="7" transform="rotate(-28 68 54.5)"></ellipse>
+<ellipse class="c-mask" cx="92" cy="54.5" rx="8.5" ry="7" transform="rotate(28 92 54.5)"></ellipse>
+<circle class="c-eye" cx="68" cy="54" r="4.4"></circle><circle class="c-eye" cx="92" cy="54" r="4.4"></circle>
+<path class="c-nose" d="M75.5 66 Q80 63.5 84.5 66 Q83 70.5 80 71 Q77 70.5 75.5 66 Z"></path>
+<path d="M50 27 C53 4 107 4 110 27 C101 19.5 59 19.5 50 27 Z" fill="#B8322A"></path>
+<path d="M54.5 48 C52.5 33 62 23.5 80 23.5 C98 23.5 107.5 33 105.5 48 C99 41.5 90 38.5 80 38.5 C70 38.5 61 41.5 54.5 48 Z" fill="#C99A45"></path>
+<path d="M54.8 46 C53 55 55 64.5 61.5 70.5 C64.5 66 64.6 57.5 62.2 49.5 C60 47.5 57 46.5 54.8 46 Z" fill="#C99A45"></path>
+<path d="M105.2 46 C107 55 105 64.5 98.5 70.5 C95.5 66 95.4 57.5 97.8 49.5 C100 47.5 103 46.5 105.2 46 Z" fill="#C99A45"></path>
+</svg>
+<span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">64</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<svg viewBox="0 0 160 160" width="40" height="40" class="pip" aria-hidden="true">
+<path class="c-shade" d="M94 132 C110 152 134 150 140 122 C141 118 137 117 136 121 C130 140 112 142 100 128 Z"></path>
+<path d="M63 82 C50 98 42 124 43 146 L117 146 C118 124 110 98 97 82 Z" fill="#9E2B25"></path>
+<path d="M117 151 L117 28" stroke="#8A5A30" stroke-width="4.5" stroke-linecap="round"></path>
+<path d="M117 3 C122 11 122.5 18 117 26 C111.5 18 112 11 117 3 Z" fill="#B7C1CF"></path>
+<path class="c-fur" d="M80 70 C96 70 104 92 105 116 C106 136 97 147 80 147 C63 147 54 136 55 116 C56 92 64 70 80 70 Z"></path>
+<path d="M64 81 C71 77.5 89 77.5 96 81 C101.5 92 104 106 104 120 C95 124.5 65 124.5 56 120 C56 106 58.5 92 64 81 Z" fill="#C99A45"></path>
+<circle cx="46" cy="116" r="23" fill="#94672A"></circle>
+<circle cx="46" cy="116" r="17" fill="#1B2A42"></circle>
+<rect x="41" y="107" width="10" height="15" rx="2.2" fill="#F2A93B"></rect>
+<path class="c-fur" d="M80 28 C100 28 106 42 104 56 C102 70 90 84 80 85 C70 84 58 70 56 56 C54 42 60 28 80 28 Z"></path>
+<ellipse class="c-mask" cx="68" cy="54.5" rx="8.5" ry="7" transform="rotate(-28 68 54.5)"></ellipse>
+<ellipse class="c-mask" cx="92" cy="54.5" rx="8.5" ry="7" transform="rotate(28 92 54.5)"></ellipse>
+<ellipse class="c-belly" cx="80" cy="71" rx="11" ry="12"></ellipse>
+<path d="M50 27 C53 4 107 4 110 27 C101 19.5 59 19.5 50 27 Z" fill="#B8322A"></path>
+<path d="M54.5 48 C52.5 33 62 23.5 80 23.5 C98 23.5 107.5 33 105.5 48 C99 41.5 90 38.5 80 38.5 C70 38.5 61 41.5 54.5 48 Z" fill="#C99A45"></path>
+</svg>
+<span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">40</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<svg viewBox="0 0 160 160" width="24" height="24" class="pip" aria-hidden="true">
+<path d="M63 82 C50 98 42 124 43 146 L117 146 C118 124 110 98 97 82 Z" fill="#9E2B25"></path>
+<path d="M117 151 L117 20" stroke="#8A5A30" stroke-width="7" stroke-linecap="round"></path>
+<path d="M117 0 C125 10 125 18 117 28 C109 18 109 10 117 0 Z" fill="#7E8BA0"></path>
+<path class="c-fur" d="M80 70 C96 70 104 92 105 116 C106 136 97 147 80 147 C63 147 54 136 55 116 C56 92 64 70 80 70 Z"></path>
+<circle cx="46" cy="116" r="25" fill="#94672A"></circle>
+<circle cx="46" cy="116" r="17" fill="#1B2A42"></circle>
+<path class="c-fur" d="M80 28 C100 28 106 42 104 56 C102 70 90 84 80 85 C70 84 58 70 56 56 C54 42 60 28 80 28 Z"></path>
+<rect x="60" y="48" width="40" height="13" rx="6" fill="#5A3A22"></rect>
+<path d="M46 27 C50 0 110 0 114 27 C104 18 56 18 46 27 Z" fill="#B8322A"></path>
+<path d="M54.5 48 C52.5 33 62 23.5 80 23.5 C98 23.5 107.5 33 105.5 48 C99 41.5 90 38.5 80 38.5 C70 38.5 61 41.5 54.5 48 Z" fill="#C99A45"></path>
+</svg>
+<span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">24</span>
+</div>
+</div>
+</div>
+</div>
+
+<!-- right column -->
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Kit</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #8A4E00">01</p>
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Crested helm</h3>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">Bronze bowl with cheek guards and a red horsehair fan. The fan is the shape that still reads at 24 px.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #8A4E00">02</p>
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Lantern shield</h3>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">Round and bronze-rimmed, with a night-ink face and Picket's lantern as its emblem.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #8A4E00">03</p>
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Leaf-blade spear</h3>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">Held upright at rest. When a session needs you it becomes a standard with the lantern hung from it.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #8A4E00">04</p>
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Bronze breastplate</h3>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">Moulded chest plate with rounded shoulder guards, cinched by a leather belt and buckle.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #8A4E00">05</p>
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Leather strips</h3>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">A short skirt of alternating leather strips, the classic soldier's kilt, over Pip's lower body.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #8A4E00">06</p>
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Red cloak</h3>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">Falls behind the body, so the meerkat outline and tail stay clear against it.</p>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Palette</h2>
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 8px; background: #C99A45; border: 1px solid rgba(15,27,45,.12)"></span><span style="font-size: 12px; line-height: 16px; font-weight: 600">Bronze</span><span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">#C99A45</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 8px; background: #94672A; border: 1px solid rgba(15,27,45,.12)"></span><span style="font-size: 12px; line-height: 16px; font-weight: 600">Bronze shade</span><span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">#94672A</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 8px; background: #EBC77A; border: 1px solid rgba(15,27,45,.12)"></span><span style="font-size: 12px; line-height: 16px; font-weight: 600">Bronze shine</span><span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">#EBC77A</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 8px; background: #B8322A; border: 1px solid rgba(15,27,45,.12)"></span><span style="font-size: 12px; line-height: 16px; font-weight: 600">Crest</span><span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">#B8322A</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 8px; background: #9E2B25; border: 1px solid rgba(15,27,45,.12)"></span><span style="font-size: 12px; line-height: 16px; font-weight: 600">Cloak</span><span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">#9E2B25</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 8px; background: #7A4A28; border: 1px solid rgba(15,27,45,.12)"></span><span style="font-size: 12px; line-height: 16px; font-weight: 600">Leather</span><span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">#7A4A28</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 8px; background: #1B2A42; border: 1px solid rgba(15,27,45,.12)"></span><span style="font-size: 12px; line-height: 16px; font-weight: 600">Shield ink</span><span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">#1B2A42</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 44px; border-radius: 8px; background: #F2A93B; border: 1px solid rgba(15,27,45,.12)"></span><span style="font-size: 12px; line-height: 16px; font-weight: 600">Lantern</span><span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: #47546B">#F2A93B</span></div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">State poses</h2>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #47546B">Mapped to the Night Watch states. Each keeps its text label, so the pose is never the only signal.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+
+<!-- idle -->
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+<div style="height: 210px; background: #F6EADB; display: flex; align-items: center; justify-content: center">
+<svg class="pip" viewBox="0 0 160 160" width="190" height="190" role="img" aria-label="Vanguard Pip at rest with spear and shield">
+<ellipse class="c-shadow" cx="80" cy="149" rx="54" ry="5"></ellipse>
+<path class="c-shade" d="M94 132 C110 152 134 150 140 122 C141 118 137 117 136 121 C130 140 112 142 100 128 Z"></path>
+<path class="c-mask" d="M140 122 C141 116 136 115 135.6 121.5 C135.4 125 139.4 125.5 140 122 Z"></path>
+<path d="M63 82 C50 98 42 124 43 146 L117 146 C118 124 110 98 97 82 Z" fill="#9E2B25"></path>
+<path d="M117 151 L117 28" stroke="#8A5A30" stroke-width="3.6" stroke-linecap="round"></path>
+<rect x="114.4" y="24" width="5.2" height="6" rx="1" fill="#C99A45"></rect>
+<path d="M117 3 C122 11 122.5 18 117 26 C111.5 18 112 11 117 3 Z" fill="#B7C1CF"></path>
+<path class="c-fur" d="M80 70 C96 70 104 92 105 116 C106 136 97 147 80 147 C63 147 54 136 55 116 C56 92 64 70 80 70 Z"></path>
+<ellipse class="c-shade" cx="68.5" cy="147" rx="10" ry="4.5"></ellipse>
+<ellipse class="c-shade" cx="91.5" cy="147" rx="10" ry="4.5"></ellipse>
+<rect x="58.5" y="119" width="6.6" height="17" rx="2" fill="#7A4A28"></rect><rect x="65.8" y="119" width="6.6" height="18" rx="2" fill="#553119"></rect><rect x="73.1" y="119" width="6.6" height="18.5" rx="2" fill="#7A4A28"></rect><rect x="80.4" y="119" width="6.6" height="18.5" rx="2" fill="#553119"></rect><rect x="87.7" y="119" width="6.6" height="18" rx="2" fill="#7A4A28"></rect><rect x="95" y="119" width="6.6" height="17" rx="2" fill="#553119"></rect>
+<path d="M64 81 C71 77.5 89 77.5 96 81 C101.5 92 104 106 104 120 C95 124.5 65 124.5 56 120 C56 106 58.5 92 64 81 Z" fill="#C99A45"></path>
+<path d="M67 95 Q73.5 100.5 80 95.5 Q86.5 100.5 93 95 M80 99 V115" stroke="#94672A" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+<path d="M56 118.5 Q80 125 104 118.5 L104 123.5 Q80 130 56 123.5 Z" fill="#553119"></path>
+<ellipse cx="62" cy="86" rx="8" ry="6" fill="#94672A" transform="rotate(-25 62 86)"></ellipse>
+<ellipse cx="98" cy="86" rx="8" ry="6" fill="#94672A" transform="rotate(25 98 86)"></ellipse>
+<path class="s-arm" d="M98 88 L113 99"></path>
+<circle class="c-shade" cx="117" cy="100" r="5.5"></circle>
+<circle cx="46" cy="116" r="23" fill="#94672A"></circle><circle cx="46" cy="116" r="20.5" fill="#C99A45"></circle><circle cx="46" cy="116" r="17" fill="#1B2A42"></circle>
+<path d="M42 107 Q46 101.5 50 107" stroke="#F2A93B" stroke-width="1.6" fill="none" stroke-linecap="round"></path>
+<rect x="40.5" y="106.5" width="11" height="3" rx="1.2" fill="#F2A93B"></rect><rect x="41.5" y="109.5" width="9" height="11" rx="2.2" fill="#F2A93B"></rect>
+<path d="M46 111.5 Q49 115 46 118.5 Q43 115 46 111.5 Z" fill="#1B2A42"></path>
+<rect x="40.5" y="120.5" width="11" height="2.6" rx="1" fill="#F2A93B"></rect>
+<path class="c-fur" d="M80 28 C100 28 106 42 104 56 C102 70 90 84 80 85 C70 84 58 70 56 56 C54 42 60 28 80 28 Z"></path>
+<ellipse class="c-belly" cx="80" cy="70" rx="12" ry="13"></ellipse>
+<ellipse class="c-mask" cx="68" cy="54.5" rx="8.5" ry="7" transform="rotate(-28 68 54.5)"></ellipse>
+<ellipse class="c-mask" cx="92" cy="54.5" rx="8.5" ry="7" transform="rotate(28 92 54.5)"></ellipse>
+<circle class="c-eye" cx="68" cy="54" r="3.9"></circle><circle class="c-glint" cx="69.4" cy="52.5" r="1.3"></circle>
+<circle class="c-eye" cx="92" cy="54" r="3.9"></circle><circle class="c-glint" cx="93.4" cy="52.5" r="1.3"></circle>
+<path class="c-nose" d="M75.5 66 Q80 63.5 84.5 66 Q83 70.5 80 71 Q77 70.5 75.5 66 Z"></path>
+<path class="s-line" d="M80 71 V74.5 M75.5 76.5 Q80 79 84.5 76.5"></path>
+<path d="M50 27 C53 4 107 4 110 27 C101 19.5 59 19.5 50 27 Z" fill="#B8322A"></path>
+<path d="M58 22 Q60 13 67 9.5 M66 19.5 Q68 11 74 8 M80 18.5 V7 M94 19.5 Q92 11 86 8 M102 22 Q100 13 93 9.5" stroke="#7E1F1A" stroke-width="1.5" fill="none" stroke-linecap="round"></path>
+<rect x="76" y="19" width="8" height="7" rx="1.5" fill="#94672A"></rect>
+<path d="M54.5 48 C52.5 33 62 23.5 80 23.5 C98 23.5 107.5 33 105.5 48 C99 41.5 90 38.5 80 38.5 C70 38.5 61 41.5 54.5 48 Z" fill="#C99A45"></path>
+<path d="M55 47.5 C61 40.5 70 37.5 80 37.5 C90 37.5 99 40.5 105 47.5" stroke="#94672A" stroke-width="3.4" fill="none" stroke-linecap="round"></path>
+<path d="M54.8 46 C53 55 55 64.5 61.5 70.5 C64.5 66 64.6 57.5 62.2 49.5 C60 47.5 57 46.5 54.8 46 Z" fill="#C99A45" stroke="#94672A" stroke-width="1.4"></path>
+<path d="M105.2 46 C107 55 105 64.5 98.5 70.5 C95.5 66 95.4 57.5 97.8 49.5 C100 47.5 103 46.5 105.2 46 Z" fill="#C99A45" stroke="#94672A" stroke-width="1.4"></path>
+<path class="s-brow" d="M63 46.5 L73 48.5 M97 46.5 L87 48.5"></path>
+</svg>
+</div>
+<div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="display: inline-flex; width: fit-content; padding: 2px 10px; border-radius: 999px; background: #EBEFF5; color: #47546B; font-size: 13px; line-height: 18px; font-weight: 600">Watching</span>
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Hold the line</h3>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">idle · spear grounded, shield at the side.</p>
+</div>
+</div>
+
+<!-- needs-permission -->
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+<div style="height: 210px; background: #F6EADB; display: flex; align-items: center; justify-content: center">
+<svg class="pip" viewBox="0 0 160 160" width="190" height="190" role="img" aria-label="Vanguard Pip alert, wide-eyed, with a lit lantern hung from the spear like a standard">
+<ellipse class="c-shadow" cx="80" cy="149" rx="54" ry="5"></ellipse>
+<circle class="c-glow" cx="126" cy="49" r="18" opacity="0.6"></circle>
+<path class="c-shade" d="M94 132 C110 152 134 150 140 122 C141 118 137 117 136 121 C130 140 112 142 100 128 Z"></path>
+<path class="c-mask" d="M140 122 C141 116 136 115 135.6 121.5 C135.4 125 139.4 125.5 140 122 Z"></path>
+<path d="M63 82 C50 98 42 124 43 146 L117 146 C118 124 110 98 97 82 Z" fill="#9E2B25"></path>
+<path d="M117 151 L117 28" stroke="#8A5A30" stroke-width="3.6" stroke-linecap="round"></path>
+<rect x="114.4" y="24" width="5.2" height="6" rx="1" fill="#C99A45"></rect>
+<path d="M117 3 C122 11 122.5 18 117 26 C111.5 18 112 11 117 3 Z" fill="#B7C1CF"></path>
+<path d="M109 34 H128" stroke="#94672A" stroke-width="2.6" stroke-linecap="round"></path>
+<path class="s-metal" d="M126 34 V39"></path>
+<rect class="c-metal" x="120" y="39" width="12" height="3.5" rx="1.4"></rect>
+<rect class="c-lantern o-metal" x="121" y="42.5" width="10" height="12" rx="2.5"></rect>
+<path class="c-glow" d="M126 45 Q129 48.5 126 52 Q123 48.5 126 45 Z"></path>
+<rect class="c-metal" x="120" y="54.5" width="12" height="3" rx="1.2"></rect>
+<path class="c-fur" d="M80 70 C96 70 104 92 105 116 C106 136 97 147 80 147 C63 147 54 136 55 116 C56 92 64 70 80 70 Z"></path>
+<ellipse class="c-shade" cx="68.5" cy="147" rx="10" ry="4.5"></ellipse>
+<ellipse class="c-shade" cx="91.5" cy="147" rx="10" ry="4.5"></ellipse>
+<rect x="58.5" y="119" width="6.6" height="17" rx="2" fill="#7A4A28"></rect><rect x="65.8" y="119" width="6.6" height="18" rx="2" fill="#553119"></rect><rect x="73.1" y="119" width="6.6" height="18.5" rx="2" fill="#7A4A28"></rect><rect x="80.4" y="119" width="6.6" height="18.5" rx="2" fill="#553119"></rect><rect x="87.7" y="119" width="6.6" height="18" rx="2" fill="#7A4A28"></rect><rect x="95" y="119" width="6.6" height="17" rx="2" fill="#553119"></rect>
+<path d="M64 81 C71 77.5 89 77.5 96 81 C101.5 92 104 106 104 120 C95 124.5 65 124.5 56 120 C56 106 58.5 92 64 81 Z" fill="#C99A45"></path>
+<path d="M67 95 Q73.5 100.5 80 95.5 Q86.5 100.5 93 95 M80 99 V115" stroke="#94672A" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+<path d="M56 118.5 Q80 125 104 118.5 L104 123.5 Q80 130 56 123.5 Z" fill="#553119"></path>
+<ellipse cx="62" cy="86" rx="8" ry="6" fill="#94672A" transform="rotate(-25 62 86)"></ellipse>
+<ellipse cx="98" cy="86" rx="8" ry="6" fill="#94672A" transform="rotate(25 98 86)"></ellipse>
+<path class="s-arm" d="M98 87 L113 78"></path>
+<circle class="c-shade" cx="117" cy="76" r="5.5"></circle>
+<circle cx="46" cy="116" r="23" fill="#94672A"></circle><circle cx="46" cy="116" r="20.5" fill="#C99A45"></circle><circle cx="46" cy="116" r="17" fill="#1B2A42"></circle>
+<path d="M42 107 Q46 101.5 50 107" stroke="#F2A93B" stroke-width="1.6" fill="none" stroke-linecap="round"></path>
+<rect x="40.5" y="106.5" width="11" height="3" rx="1.2" fill="#F2A93B"></rect><rect x="41.5" y="109.5" width="9" height="11" rx="2.2" fill="#F2A93B"></rect>
+<path d="M46 111.5 Q49 115 46 118.5 Q43 115 46 111.5 Z" fill="#1B2A42"></path>
+<rect x="40.5" y="120.5" width="11" height="2.6" rx="1" fill="#F2A93B"></rect>
+<path class="c-fur" d="M80 28 C100 28 106 42 104 56 C102 70 90 84 80 85 C70 84 58 70 56 56 C54 42 60 28 80 28 Z"></path>
+<ellipse class="c-belly" cx="80" cy="70" rx="12" ry="13"></ellipse>
+<ellipse class="c-mask" cx="68" cy="54.5" rx="8.5" ry="7" transform="rotate(-28 68 54.5)"></ellipse>
+<ellipse class="c-mask" cx="92" cy="54.5" rx="8.5" ry="7" transform="rotate(28 92 54.5)"></ellipse>
+<circle class="c-glint" cx="68" cy="53.5" r="5.6"></circle><circle class="c-eye" cx="68" cy="53.5" r="4.4"></circle><circle class="c-glint" cx="69.6" cy="51.8" r="1.6"></circle>
+<circle class="c-glint" cx="92" cy="53.5" r="5.6"></circle><circle class="c-eye" cx="92" cy="53.5" r="4.4"></circle><circle class="c-glint" cx="93.6" cy="51.8" r="1.6"></circle>
+<path class="c-nose" d="M75.5 66 Q80 63.5 84.5 66 Q83 70.5 80 71 Q77 70.5 75.5 66 Z"></path>
+<ellipse class="c-line" cx="80" cy="77.5" rx="2.3" ry="2.9"></ellipse>
+<path d="M50 27 C53 4 107 4 110 27 C101 19.5 59 19.5 50 27 Z" fill="#B8322A"></path>
+<path d="M58 22 Q60 13 67 9.5 M66 19.5 Q68 11 74 8 M80 18.5 V7 M94 19.5 Q92 11 86 8 M102 22 Q100 13 93 9.5" stroke="#7E1F1A" stroke-width="1.5" fill="none" stroke-linecap="round"></path>
+<rect x="76" y="19" width="8" height="7" rx="1.5" fill="#94672A"></rect>
+<path d="M54.5 48 C52.5 33 62 23.5 80 23.5 C98 23.5 107.5 33 105.5 48 C99 41.5 90 38.5 80 38.5 C70 38.5 61 41.5 54.5 48 Z" fill="#C99A45"></path>
+<path d="M55 47.5 C61 40.5 70 37.5 80 37.5 C90 37.5 99 40.5 105 47.5" stroke="#94672A" stroke-width="3.4" fill="none" stroke-linecap="round"></path>
+<path d="M54.8 46 C53 55 55 64.5 61.5 70.5 C64.5 66 64.6 57.5 62.2 49.5 C60 47.5 57 46.5 54.8 46 Z" fill="#C99A45" stroke="#94672A" stroke-width="1.4"></path>
+<path d="M105.2 46 C107 55 105 64.5 98.5 70.5 C95.5 66 95.4 57.5 97.8 49.5 C100 47.5 103 46.5 105.2 46 Z" fill="#C99A45" stroke="#94672A" stroke-width="1.4"></path>
+<path class="s-brow" d="M62.5 45.5 Q67.5 42 73 44.5 M97.5 45.5 Q92.5 42 87 44.5"></path>
+</svg>
+</div>
+<div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="display: inline-flex; width: fit-content; padding: 2px 10px; border-radius: 999px; background: #FDF1DC; color: #8A4E00; box-shadow: inset 0 0 0 1px #A9680C; font-size: 13px; line-height: 18px; font-weight: 600">Needs your OK</span>
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Lantern standard</h3>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">needs-permission · spear raised as a standard with the lantern lit.</p>
+</div>
+</div>
+
+<!-- denied -->
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+<div style="height: 210px; background: #F6EADB; display: flex; align-items: center; justify-content: center">
+<svg class="pip" viewBox="0 0 160 160" width="190" height="190" role="img" aria-label="Vanguard Pip with a firm face, shield held squarely in front of its body">
+<ellipse class="c-shadow" cx="80" cy="149" rx="54" ry="5"></ellipse>
+<path class="c-shade" d="M94 132 C110 152 134 150 140 122 C141 118 137 117 136 121 C130 140 112 142 100 128 Z"></path>
+<path class="c-mask" d="M140 122 C141 116 136 115 135.6 121.5 C135.4 125 139.4 125.5 140 122 Z"></path>
+<path d="M63 82 C50 98 42 124 43 146 L117 146 C118 124 110 98 97 82 Z" fill="#9E2B25"></path>
+<path d="M117 151 L117 28" stroke="#8A5A30" stroke-width="3.6" stroke-linecap="round"></path>
+<rect x="114.4" y="24" width="5.2" height="6" rx="1" fill="#C99A45"></rect>
+<path d="M117 3 C122 11 122.5 18 117 26 C111.5 18 112 11 117 3 Z" fill="#B7C1CF"></path>
+<path class="c-fur" d="M80 70 C96 70 104 92 105 116 C106 136 97 147 80 147 C63 147 54 136 55 116 C56 92 64 70 80 70 Z"></path>
+<ellipse class="c-shade" cx="68.5" cy="147" rx="10" ry="4.5"></ellipse>
+<ellipse class="c-shade" cx="91.5" cy="147" rx="10" ry="4.5"></ellipse>
+<rect x="58.5" y="119" width="6.6" height="17" rx="2" fill="#7A4A28"></rect><rect x="95" y="119" width="6.6" height="17" rx="2" fill="#553119"></rect>
+<path class="s-arm" d="M98 88 L113 99"></path>
+<circle class="c-shade" cx="117" cy="100" r="5.5"></circle>
+<g transform="translate(80 113) scale(1.25) translate(-46 -116)">
+<circle cx="46" cy="116" r="23" fill="#94672A"></circle><circle cx="46" cy="116" r="20.5" fill="#C99A45"></circle><circle cx="46" cy="116" r="17" fill="#1B2A42"></circle>
+<path d="M31 102 Q37 96.5 46 95.5" stroke="#EBC77A" stroke-width="1.6" fill="none" stroke-linecap="round"></path>
+<circle cx="64.8" cy="116" r="1" fill="#EBC77A"></circle><circle cx="59.3" cy="129.3" r="1" fill="#EBC77A"></circle><circle cx="46" cy="134.8" r="1" fill="#EBC77A"></circle><circle cx="32.7" cy="129.3" r="1" fill="#EBC77A"></circle><circle cx="27.2" cy="116" r="1" fill="#EBC77A"></circle><circle cx="59.3" cy="102.7" r="1" fill="#EBC77A"></circle><circle cx="32.7" cy="102.7" r="1" fill="#EBC77A"></circle>
+<path d="M42 107 Q46 101.5 50 107" stroke="#F2A93B" stroke-width="1.6" fill="none" stroke-linecap="round"></path>
+<rect x="40.5" y="106.5" width="11" height="3" rx="1.2" fill="#F2A93B"></rect><rect x="41.5" y="109.5" width="9" height="11" rx="2.2" fill="#F2A93B"></rect>
+<path d="M46 111.5 Q49 115 46 118.5 Q43 115 46 111.5 Z" fill="#1B2A42"></path>
+<rect x="40.5" y="120.5" width="11" height="2.6" rx="1" fill="#F2A93B"></rect>
+</g>
+<path class="c-fur" d="M80 28 C100 28 106 42 104 56 C102 70 90 84 80 85 C70 84 58 70 56 56 C54 42 60 28 80 28 Z"></path>
+<ellipse class="c-belly" cx="80" cy="70" rx="12" ry="13"></ellipse>
+<ellipse class="c-mask" cx="68" cy="54.5" rx="8.5" ry="7" transform="rotate(-28 68 54.5)"></ellipse>
+<ellipse class="c-mask" cx="92" cy="54.5" rx="8.5" ry="7" transform="rotate(28 92 54.5)"></ellipse>
+<ellipse class="c-eye" cx="68" cy="55" rx="4" ry="2.7"></ellipse><circle class="c-glint" cx="69.4" cy="54.2" r="1"></circle>
+<ellipse class="c-eye" cx="92" cy="55" rx="4" ry="2.7"></ellipse><circle class="c-glint" cx="93.4" cy="54.2" r="1"></circle>
+<path class="c-nose" d="M75.5 66 Q80 63.5 84.5 66 Q83 70.5 80 71 Q77 70.5 75.5 66 Z"></path>
+<path class="s-line" d="M80 71 V74.5 M75.5 77 H84.5"></path>
+<path d="M50 27 C53 4 107 4 110 27 C101 19.5 59 19.5 50 27 Z" fill="#B8322A"></path>
+<path d="M58 22 Q60 13 67 9.5 M66 19.5 Q68 11 74 8 M80 18.5 V7 M94 19.5 Q92 11 86 8 M102 22 Q100 13 93 9.5" stroke="#7E1F1A" stroke-width="1.5" fill="none" stroke-linecap="round"></path>
+<rect x="76" y="19" width="8" height="7" rx="1.5" fill="#94672A"></rect>
+<path d="M54.5 48 C52.5 33 62 23.5 80 23.5 C98 23.5 107.5 33 105.5 48 C99 41.5 90 38.5 80 38.5 C70 38.5 61 41.5 54.5 48 Z" fill="#C99A45"></path>
+<path d="M55 47.5 C61 40.5 70 37.5 80 37.5 C90 37.5 99 40.5 105 47.5" stroke="#94672A" stroke-width="3.4" fill="none" stroke-linecap="round"></path>
+<path d="M54.8 46 C53 55 55 64.5 61.5 70.5 C64.5 66 64.6 57.5 62.2 49.5 C60 47.5 57 46.5 54.8 46 Z" fill="#C99A45" stroke="#94672A" stroke-width="1.4"></path>
+<path d="M105.2 46 C107 55 105 64.5 98.5 70.5 C95.5 66 95.4 57.5 97.8 49.5 C100 47.5 103 46.5 105.2 46 Z" fill="#C99A45" stroke="#94672A" stroke-width="1.4"></path>
+<path class="s-brow" d="M63 47.5 L73 48 M97 47.5 L87 48"></path>
+</svg>
+</div>
+<div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="display: inline-flex; width: fit-content; padding: 2px 10px; border-radius: 999px; background: #FBE6E3; color: #A82F26; font-size: 13px; line-height: 18px; font-weight: 600">Denied</span>
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Shield wall</h3>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">denied · shield squared up in front, face set.</p>
+</div>
+</div>
+
+<!-- done -->
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+<div style="height: 210px; background: #F6EADB; display: flex; align-items: center; justify-content: center">
+<svg class="pip" viewBox="0 0 160 160" width="190" height="190" role="img" aria-label="Vanguard Pip smiling with eyes closed, spear arm raised high, sparkles around">
+<ellipse class="c-shadow" cx="80" cy="149" rx="54" ry="5"></ellipse>
+<path class="c-shade" d="M94 132 C110 152 134 150 140 122 C141 118 137 117 136 121 C130 140 112 142 100 128 Z"></path>
+<path class="c-mask" d="M140 122 C141 116 136 115 135.6 121.5 C135.4 125 139.4 125.5 140 122 Z"></path>
+<path d="M63 82 C50 98 42 124 43 146 L117 146 C118 124 110 98 97 82 Z" fill="#9E2B25"></path>
+<path d="M117 151 L117 28" stroke="#8A5A30" stroke-width="3.6" stroke-linecap="round"></path>
+<rect x="114.4" y="24" width="5.2" height="6" rx="1" fill="#C99A45"></rect>
+<path d="M117 3 C122 11 122.5 18 117 26 C111.5 18 112 11 117 3 Z" fill="#B7C1CF"></path>
+<path class="c-fur" d="M80 70 C96 70 104 92 105 116 C106 136 97 147 80 147 C63 147 54 136 55 116 C56 92 64 70 80 70 Z"></path>
+<ellipse class="c-shade" cx="68.5" cy="147" rx="10" ry="4.5"></ellipse>
+<ellipse class="c-shade" cx="91.5" cy="147" rx="10" ry="4.5"></ellipse>
+<rect x="58.5" y="119" width="6.6" height="17" rx="2" fill="#7A4A28"></rect><rect x="65.8" y="119" width="6.6" height="18" rx="2" fill="#553119"></rect><rect x="73.1" y="119" width="6.6" height="18.5" rx="2" fill="#7A4A28"></rect><rect x="80.4" y="119" width="6.6" height="18.5" rx="2" fill="#553119"></rect><rect x="87.7" y="119" width="6.6" height="18" rx="2" fill="#7A4A28"></rect><rect x="95" y="119" width="6.6" height="17" rx="2" fill="#553119"></rect>
+<path d="M64 81 C71 77.5 89 77.5 96 81 C101.5 92 104 106 104 120 C95 124.5 65 124.5 56 120 C56 106 58.5 92 64 81 Z" fill="#C99A45"></path>
+<path d="M67 95 Q73.5 100.5 80 95.5 Q86.5 100.5 93 95 M80 99 V115" stroke="#94672A" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+<path d="M56 118.5 Q80 125 104 118.5 L104 123.5 Q80 130 56 123.5 Z" fill="#553119"></path>
+<ellipse cx="62" cy="86" rx="8" ry="6" fill="#94672A" transform="rotate(-25 62 86)"></ellipse>
+<ellipse cx="98" cy="86" rx="8" ry="6" fill="#94672A" transform="rotate(25 98 86)"></ellipse>
+<path class="s-arm" d="M98 85 L113 66"></path>
+<circle class="c-shade" cx="117" cy="63" r="5.5"></circle>
+<circle cx="46" cy="116" r="23" fill="#94672A"></circle><circle cx="46" cy="116" r="20.5" fill="#C99A45"></circle><circle cx="46" cy="116" r="17" fill="#1B2A42"></circle>
+<path d="M42 107 Q46 101.5 50 107" stroke="#F2A93B" stroke-width="1.6" fill="none" stroke-linecap="round"></path>
+<rect x="40.5" y="106.5" width="11" height="3" rx="1.2" fill="#F2A93B"></rect><rect x="41.5" y="109.5" width="9" height="11" rx="2.2" fill="#F2A93B"></rect>
+<path d="M46 111.5 Q49 115 46 118.5 Q43 115 46 111.5 Z" fill="#1B2A42"></path>
+<rect x="40.5" y="120.5" width="11" height="2.6" rx="1" fill="#F2A93B"></rect>
+<path class="c-fur" d="M80 28 C100 28 106 42 104 56 C102 70 90 84 80 85 C70 84 58 70 56 56 C54 42 60 28 80 28 Z"></path>
+<ellipse class="c-belly" cx="80" cy="70" rx="12" ry="13"></ellipse>
+<ellipse class="c-mask" cx="68" cy="54.5" rx="8.5" ry="7" transform="rotate(-28 68 54.5)"></ellipse>
+<ellipse class="c-mask" cx="92" cy="54.5" rx="8.5" ry="7" transform="rotate(28 92 54.5)"></ellipse>
+<ellipse class="c-blush" cx="61" cy="67" rx="4.5" ry="2.8"></ellipse>
+<ellipse class="c-blush" cx="99" cy="67" rx="4.5" ry="2.8"></ellipse>
+<path class="s-eye" d="M63.5 56 Q68 49.5 72.5 56"></path>
+<path class="s-eye" d="M87.5 56 Q92 49.5 96.5 56"></path>
+<path class="c-nose" d="M75.5 66 Q80 63.5 84.5 66 Q83 70.5 80 71 Q77 70.5 75.5 66 Z"></path>
+<path class="c-line" d="M73.5 74.5 Q80 84.5 86.5 74.5 Q80 77 73.5 74.5 Z"></path>
+<path d="M50 27 C53 4 107 4 110 27 C101 19.5 59 19.5 50 27 Z" fill="#B8322A"></path>
+<path d="M58 22 Q60 13 67 9.5 M66 19.5 Q68 11 74 8 M80 18.5 V7 M94 19.5 Q92 11 86 8 M102 22 Q100 13 93 9.5" stroke="#7E1F1A" stroke-width="1.5" fill="none" stroke-linecap="round"></path>
+<rect x="76" y="19" width="8" height="7" rx="1.5" fill="#94672A"></rect>
+<path d="M54.5 48 C52.5 33 62 23.5 80 23.5 C98 23.5 107.5 33 105.5 48 C99 41.5 90 38.5 80 38.5 C70 38.5 61 41.5 54.5 48 Z" fill="#C99A45"></path>
+<path d="M55 47.5 C61 40.5 70 37.5 80 37.5 C90 37.5 99 40.5 105 47.5" stroke="#94672A" stroke-width="3.4" fill="none" stroke-linecap="round"></path>
+<path d="M54.8 46 C53 55 55 64.5 61.5 70.5 C64.5 66 64.6 57.5 62.2 49.5 C60 47.5 57 46.5 54.8 46 Z" fill="#C99A45" stroke="#94672A" stroke-width="1.4"></path>
+<path d="M105.2 46 C107 55 105 64.5 98.5 70.5 C95.5 66 95.4 57.5 97.8 49.5 C100 47.5 103 46.5 105.2 46 Z" fill="#C99A45" stroke="#94672A" stroke-width="1.4"></path>
+<path class="c-lantern" d="M138 36 Q138 45 147 45 Q138 45 138 54 Q138 45 129 45 Q138 45 138 36 Z"></path>
+<path class="c-lantern" d="M26 40 Q26 47 33 47 Q26 47 26 54 Q26 47 19 47 Q26 47 26 40 Z"></path>
+<path class="c-lantern" d="M142 74 Q142 78.5 146.5 78.5 Q142 78.5 142 83 Q142 78.5 137.5 78.5 Q142 78.5 142 74 Z"></path>
+</svg>
+</div>
+<div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="display: inline-flex; width: fit-content; padding: 2px 10px; border-radius: 999px; background: #E2F3E9; color: #17693B; font-size: 13px; line-height: 18px; font-weight: 600">Done</span>
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Victory</h3>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">done · spear arm up, beaming under the helm.</p>
+</div>
+</div>
+
+</div>
+</section>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

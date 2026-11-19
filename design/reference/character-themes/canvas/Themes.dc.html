@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pip character themes</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="pip-themes.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#245AB0}a:hover{color:#1B2A42}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #2F6BCB;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1680px; min-height: 1640px; box-sizing: border-box; padding: 48px; background: #F4F6FA; color: #0F1B2D; font-family: Inter, ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column; gap: 32px">
+
+<header style="display: flex; flex-direction: column; gap: 8px; max-width: 880px">
+<p style="margin: 0; font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: #47546B">Picket · Night Watch</p>
+<h1 style="margin: 0; font-size: 40px; line-height: 46px; font-weight: 700; letter-spacing: -0.01em">Character themes</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: #47546B">Every variant is now a theme for Pip, and every theme supports all 11 states. A theme only changes Pip's outfit and fur. Status colours, labels and icons stay the same in every theme, so what a state means never depends on the costume.</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px" role="group" aria-label="Theme">
+<span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #47546B; margin-right: 4px">Theme</span>
+<sc-for list="{{skins}}" as="s" hint-placeholder-count="6">
+<button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{s.border}}; background: {{s.bg}}; color: {{s.fg}}; font-size: 14px; line-height: 20px; font-weight: 600">
+<span style="width: 14px; height: 14px; border-radius: 999px; background: {{s.dot}}; box-shadow: 0 0 0 1px rgba(15,27,45,.2)"></span>
+<span>{{s.name}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 8px" role="group" aria-label="Surface">
+<span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #47546B; margin-right: 4px">Surface</span>
+<sc-for list="{{surfaces}}" as="f" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.fg}}; font-size: 14px; line-height: 20px; font-weight: 600">{{f.name}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; gap: 32px; align-items: flex-start">
+
+<section class="{{surfaceClass}}" style="width: 520px; flex: none; box-sizing: border-box; padding: 24px; border-radius: 16px; background: {{stageBg}}; border: 1px solid {{stageBorder}}; box-shadow: 0 4px 12px rgba(15,27,45,.10), 0 1px 3px rgba(15,27,45,.06); display: flex; flex-direction: column; gap: 16px; color: {{stageText}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<p style="margin: 0; font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: {{stageSub}}">Preview</p>
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">{{skinName}}</h2>
+</div>
+<span style="display: inline-flex; padding: 2px 12px; border-radius: 999px; background: {{moodBg}}; color: {{moodFg}}; box-shadow: inset 0 0 0 1px {{moodRing}}; font-size: 13px; line-height: 18px; font-weight: 600" aria-live="polite">{{moodLabel}}</span>
+</div>
+<div style="width: 420px; height: 420px; align-self: center">
+<dc-import name="PipFigure" skin="{{skin}}" mood="{{mood}}" still="{{false}}" hint-size="420px,420px"></dc-import>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: center" role="group" aria-label="State">
+<sc-for list="{{moodButtons}}" as="m" hint-placeholder-count="11">
+<button type="button" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid {{m.border}}; background: {{m.bg}}; color: {{m.fg}}; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px">{{m.id}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: {{stageSub}}">{{skinBlurb}}</p>
+</section>
+
+<section style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">All 11 states · {{skinName}}</h2>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">Select a state to preview it large.</p>
+</div>
+<div class="{{surfaceClass}}" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{grid}}" as="g" hint-placeholder-count="11">
+<button type="button" onClick="{{g.pick}}" aria-label="Preview {{g.label}}" style="display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; text-align: left; border-radius: 12px; overflow: hidden; border: {{g.borderW}} solid {{g.border}}; background: {{cardBg}}; color: {{stageText}}; box-shadow: 0 1px 2px rgba(15,27,45,.08)">
+<span style="height: 176px; display: flex; align-items: center; justify-content: center; background: {{artBg}}">
+<span style="display: block; width: 156px; height: 156px">
+<dc-import name="PipFigure" skin="{{g.skin}}" mood="{{g.id}}" still="{{true}}" hint-size="156px,156px"></dc-import>
+</span>
+</span>
+<span style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px">
+<span style="display: inline-flex; width: fit-content; padding: 2px 10px; border-radius: 999px; background: {{g.bg}}; color: {{g.fg}}; box-shadow: inset 0 0 0 1px {{g.ring}}; font-size: 13px; line-height: 18px; font-weight: 600">{{g.label}}</span>
+<span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; line-height: 16px; color: {{stageSub}}">{{g.id}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">How theme support works</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">One drawing, two switches</h3>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #47546B">Pip stays a single inline SVG. The state sets <code style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px">data-mood</code> as before; the theme adds <code style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px">data-skin</code>.</p>
+<pre style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; line-height: 20px; background: #EEF1F6; color: #16233A; border: 1px solid #CDD5E1; border-radius: 8px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere">&lt;svg class="pip"
+     data-skin="vanguard"
+     data-mood="needs-permission"&gt;</pre>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #47546B">Skins: nightwatch (default), scout, nightowl, tinkerer, frost, vanguard. A missing or unknown skin falls back to Night Watch.</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Where costume layers sit</h3>
+<ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 22px; color: #47546B">
+<li><b style="color: #0F1B2D">Behind the body:</b> cloak, spear</li>
+<li><b style="color: #0F1B2D">On the body:</b> armour, belts, satchel, shield</li>
+<li><b style="color: #0F1B2D">At the neck:</b> scarf, neckerchief, under the chin</li>
+<li><b style="color: #0F1B2D">On the head:</b> hats and helm, drawn under the brows so every expression still reads</li>
+<li><b style="color: #0F1B2D">Asleep:</b> each theme has its own no-sessions extra, from a cloak blanket to a hat over the eyes</li>
+</ol>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #CDD5E1; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">Rules every theme follows</h3>
+<ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 22px; color: #47546B">
+<li>State props win. The Vanguard spear steps aside for the lantern, bubbles, sparkles and stop paw; the shield steps aside for the scroll, hourglass and cable.</li>
+<li>Status colours and badge copy never change with the theme.</li>
+<li>Frost is palette-only: it swaps the --pip-* fur tokens and nothing else.</li>
+<li>Dark surfaces shift the same accent tokens as Night Watch dark mode.</li>
+</ul>
+</div>
+
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1640}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { skin: 'vanguard', mood: 'needs-permission', dark: false };
+}
+renderVals() {
+const SKINS = [
+{ id: 'nightwatch', name: 'Night Watch', dot: '#C8935A', blurb: 'The original sentry. No costume, just the lantern when a session needs you.' },
+{ id: 'scout', name: 'Scout', dot: '#2E7D74', blurb: 'Ranger hat, neckerchief and satchel. Naps with the hat over its eyes.' },
+{ id: 'nightowl', name: 'Night Owl', dot: '#3F5E9A', blurb: 'Knit beanie and striped scarf for late sessions. Sleeps under the scarf.' },
+{ id: 'tinkerer', name: 'Tinkerer', dot: '#C59A3E', blurb: 'Goggles up, tool belt on, wrench at the hip and a smudge on the cheek.' },
+{ id: 'frost', name: 'Frost', dot: '#DCD6CD', blurb: 'Same drawing with a silver coat and slate mask. Palette tokens only.' },
+{ id: 'vanguard', name: 'Vanguard', dot: '#B8322A', blurb: 'Crested helm, breastplate, red cloak, lantern shield and spear. Sleeps under the cloak with the helm set aside.' }
+];
+const MOODS = [
+['idle', 'Watching', 'fog'], ['working', 'Working', 'dawn'], ['needs-permission', 'Needs your OK', 'lantern'],
+['asking', 'Has a question', 'lantern'], ['plan-review', 'Plan ready for review', 'lantern'], ['done', 'Done', 'green'],
+['denied', 'Denied', 'red'], ['timeout', 'Timed out', 'fog'], ['error', 'Something went wrong', 'red'],
+['offline', 'Picket is offline', 'fog'], ['no-sessions', 'No sessions', 'fog']
+];
+const dark = this.state.dark;
+const TONES = dark ? {
+fog: { bg: '#1A2540', fg: '#A6B2C7', ring: 'transparent' }, dawn: { bg: '#14213B', fg: '#93BBFF', ring: 'transparent' },
+lantern: { bg: '#2E2412', fg: '#F7C46A', ring: '#F5B54A' }, green: { bg: '#12291F', fg: '#6BD39C', ring: 'transparent' },
+red: { bg: '#331816', fg: '#FF9A8F', ring: 'transparent' }
+} : {
+fog: { bg: '#EBEFF5', fg: '#47546B', ring: 'transparent' }, dawn: { bg: '#E3EDFB', fg: '#245AB0', ring: 'transparent' },
+lantern: { bg: '#FDF1DC', fg: '#8A4E00', ring: '#A9680C' }, green: { bg: '#E2F3E9', fg: '#17693B', ring: 'transparent' },
+red: { bg: '#FBE6E3', fg: '#A82F26', ring: 'transparent' }
+};
+const ON = { bg: '#1B2A42', fg: '#FFFFFF', border: '#1B2A42' };
+const OFF = { bg: '#FFFFFF', fg: '#0F1B2D', border: '#CDD5E1' };
+const S = dark ? { stageBg: '#121B2D', stageBorder: '#2A3854', stageText: '#E7ECF5', stageSub: '#A6B2C7', cardBg: '#121B2D', artBg: '#0B1220', pillOn: { bg: '#E7ECF5', fg: '#0B1220', border: '#E7ECF5' }, pillOff: { bg: '#1A2540', fg: '#E7ECF5', border: '#2A3854' }, cardBorder: '#2A3854', cardSel: '#93BBFF' }
+: { stageBg: '#FFFFFF', stageBorder: '#CDD5E1', stageText: '#0F1B2D', stageSub: '#47546B', cardBg: '#FFFFFF', artBg: '#F4F6FA', pillOn: ON, pillOff: { bg: '#F4F6FA', fg: '#0F1B2D', border: '#CDD5E1' }, cardBorder: '#CDD5E1', cardSel: '#2F6BCB' };
+const skin = SKINS.find((s) => s.id === this.state.skin) || SKINS[0];
+const mood = MOODS.find((m) => m[0] === this.state.mood) || MOODS[0];
+const tone = TONES[mood[2]];
+return {
+skin: skin.id, skinName: skin.name, skinBlurb: skin.blurb,
+mood: mood[0], moodLabel: mood[1], moodBg: tone.bg, moodFg: tone.fg, moodRing: tone.ring,
+surfaceClass: dark ? 'is-dark' : '',
+stageBg: S.stageBg, stageBorder: S.stageBorder, stageText: S.stageText, stageSub: S.stageSub, cardBg: S.cardBg, artBg: S.artBg,
+skins: SKINS.map((s) => { const on = s.id === skin.id; const c = on ? ON : OFF; return { id: s.id, name: s.name, dot: s.dot, pressed: on ? 'true' : 'false', bg: c.bg, fg: c.fg, border: c.border, pick: () => this.setState({ skin: s.id }) }; }),
+surfaces: [['Light', false], ['Dark', true]].map((f) => { const on = f[1] === dark; const c = on ? ON : OFF; return { name: f[0], pressed: on ? 'true' : 'false', bg: c.bg, fg: c.fg, border: c.border, pick: () => this.setState({ dark: f[1] }) }; }),
+moodButtons: MOODS.map((m) => { const on = m[0] === mood[0]; const c = on ? S.pillOn : S.pillOff; return { id: m[0], pressed: on ? 'true' : 'false', bg: c.bg, fg: c.fg, border: c.border, pick: () => this.setState({ mood: m[0] }) }; }),
+grid: MOODS.map((m) => { const t = TONES[m[2]]; const on = m[0] === mood[0]; return { id: m[0], label: m[1], skin: skin.id, bg: t.bg, fg: t.fg, ring: t.ring, border: on ? S.cardSel : S.cardBorder, borderW: on ? '2px' : '1px', pick: () => this.setState({ mood: m[0] }) }; })
+};
+}
+}
+</script>
+</body>
+</html>
