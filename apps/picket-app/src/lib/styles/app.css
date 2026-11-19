@@ -1,0 +1,167 @@
+/* App-wide styles. Every colour, size and duration comes from design/tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--color-fog-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.caption {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+.muted {
+  color: var(--color-text-secondary);
+}
+.error {
+  color: var(--color-signal-red-text);
+}
+.eyebrow {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  letter-spacing: var(--type-tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Request cards */
+.card {
+  background: var(--color-fog-surface);
+  border: 1px solid var(--color-fog-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-2);
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-3);
+  animation: card-in var(--motion-duration-base) var(--motion-ease-enter);
+}
+.card:focus-within {
+  border-color: var(--color-focus-ring);
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cmd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-size);
+  line-height: var(--type-mono-line);
+  background: var(--color-fog-code);
+  color: var(--color-text-code);
+  border: 1px solid var(--color-fog-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 160px;
+  overflow: auto;
+  user-select: text;
+  cursor: text;
+}
+.cmd.plan {
+  max-height: 220px;
+}
+.cmd .prompt {
+  color: var(--color-text-secondary);
+  user-select: none;
+}
+.more summary {
+  cursor: pointer;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-dawn-text);
+  margin-bottom: var(--space-1);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.btn {
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-3);
+  min-height: 32px;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    filter var(--motion-duration-fast) var(--motion-ease-standard),
+    background var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.btn:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+.btn:active:not(:disabled) {
+  transition-duration: var(--motion-duration-instant);
+  filter: brightness(0.9);
+}
+.btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.btn-allow {
+  background: var(--color-signal-green-fill);
+  color: var(--color-signal-green-on);
+}
+.btn-primary {
+  background: var(--color-dawn-fill);
+  color: var(--color-dawn-on);
+}
+/* Deny is never the primary style. */
+.btn-deny {
+  background: var(--color-fog-surface);
+  color: var(--color-signal-red-text);
+  border-color: var(--color-fog-border-strong);
+}
+.btn-quiet {
+  background: transparent;
+  color: var(--color-dawn-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}
