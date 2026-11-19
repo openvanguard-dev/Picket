@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event",
+  "type": "object",
+  "properties": {
+    "data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EventData"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "detail": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/EventKind"
+    },
+    "session": {
+      "$ref": "#/$defs/Session"
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ts": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "ts",
+    "session",
+    "kind"
+  ],
+  "$defs": {
+    "EventData": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notificationType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "toolInput": true,
+        "toolUseId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transcriptPath": {
+          "description": "Agent-specific path a resolution watcher may tail (Claude: transcript JSONL).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "EventKind": {
+      "type": "string",
+      "enum": [
+        "session-start",
+        "session-end",
+        "prompt-submitted",
+        "tool-started",
+        "tool-finished",
+        "turn-done",
+        "notification"
+      ]
+    },
+    "Session": {
+      "description": "An agent session, keyed by `(agent, id)`.",
+      "type": "object",
+      "properties": {
+        "agent": {
+          "type": "string"
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "project": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "terminal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Terminal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "agent",
+        "id",
+        "cwd"
+      ]
+    },
+    "Terminal": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "tty": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

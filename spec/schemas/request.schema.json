@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Request",
+  "type": "object",
+  "properties": {
+    "data": {
+      "description": "Agent-specific hints for resolution matching (e.g. Claude `transcript_path`).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EventData"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/RequestKind"
+    },
+    "permission": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Permission"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plan": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Plan"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "question": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QuestionSet"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "session": {
+      "$ref": "#/$defs/Session"
+    },
+    "timeoutMs": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "ts": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "ts",
+    "session",
+    "kind",
+    "timeoutMs"
+  ],
+  "$defs": {
+    "EventData": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notificationType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "toolInput": true,
+        "toolUseId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transcriptPath": {
+          "description": "Agent-specific path a resolution watcher may tail (Claude: transcript JSONL).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "Permission": {
+      "type": "object",
+      "properties": {
+        "input": true,
+        "summary": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "input",
+        "summary"
+      ]
+    },
+    "Plan": {
+      "type": "object",
+      "properties": {
+        "markdown": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "markdown"
+      ]
+    },
+    "Question": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "multiSelect": {
+          "type": "boolean",
+          "default": false
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QuestionOption"
+          }
+        },
+        "question": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "options"
+      ]
+    },
+    "QuestionOption": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ]
+    },
+    "QuestionSet": {
+      "type": "object",
+      "properties": {
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Question"
+          }
+        }
+      },
+      "required": [
+        "questions"
+      ]
+    },
+    "RequestKind": {
+      "type": "string",
+      "enum": [
+        "permission",
+        "question",
+        "plan"
+      ]
+    },
+    "Session": {
+      "description": "An agent session, keyed by `(agent, id)`.",
+      "type": "object",
+      "properties": {
+        "agent": {
+          "type": "string"
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "project": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "terminal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Terminal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "agent",
+        "id",
+        "cwd"
+      ]
+    },
+    "Terminal": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "tty": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

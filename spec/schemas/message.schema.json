@@ -1,0 +1,830 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Message",
+  "description": "Every message on the wire, tagged by `type`.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "client": {
+          "$ref": "#/$defs/ClientInfo"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "type": {
+          "type": "string",
+          "const": "hello"
+        }
+      },
+      "required": [
+        "type",
+        "protocol",
+        "role",
+        "client"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "event"
+        }
+      },
+      "$ref": "#/$defs/Event",
+      "required": [
+        "type"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "request"
+        }
+      },
+      "$ref": "#/$defs/Request",
+      "required": [
+        "type"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "subscribe"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "response"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "decision"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "list"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "daemon": {
+          "$ref": "#/$defs/DaemonInfo"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "welcome"
+        }
+      },
+      "required": [
+        "type",
+        "protocol",
+        "daemon"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "decision"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "decision"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "$ref": "#/$defs/CancelReason"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "cancel"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "reason"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "pending": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Request"
+          }
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SessionView"
+          }
+        },
+        "type": {
+          "type": "string",
+          "const": "snapshot"
+        }
+      },
+      "required": [
+        "type",
+        "sessions",
+        "pending"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "session": {
+          "$ref": "#/$defs/SessionView"
+        },
+        "type": {
+          "type": "string",
+          "const": "session-updated"
+        }
+      },
+      "required": [
+        "type",
+        "session"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/Request"
+        },
+        "type": {
+          "type": "string",
+          "const": "request-added"
+        }
+      },
+      "required": [
+        "type",
+        "request"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CancelReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "resolution": {
+          "$ref": "#/$defs/Resolution"
+        },
+        "type": {
+          "type": "string",
+          "const": "request-resolved"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "resolution"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/Event"
+        },
+        "type": {
+          "type": "string",
+          "const": "event-added"
+        }
+      },
+      "required": [
+        "type",
+        "event"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "ack"
+        }
+      },
+      "required": [
+        "type",
+        "requestId"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "message": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "const": "error"
+        }
+      },
+      "required": [
+        "type",
+        "code",
+        "message"
+      ]
+    }
+  ],
+  "$defs": {
+    "CancelReason": {
+      "type": "string",
+      "enum": [
+        "resolved-elsewhere",
+        "timeout",
+        "session-ended",
+        "daemon-shutdown"
+      ]
+    },
+    "ClientInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "DaemonInfo": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ]
+    },
+    "Decision": {
+      "description": "A UI's answer to a request.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "allow"
+            },
+            "updatedInput": true
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "deny"
+            },
+            "message": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Question text → chosen label or free text (multi-select joined with \", \").",
+          "type": "object",
+          "properties": {
+            "answers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "answer"
+            }
+          },
+          "required": [
+            "kind",
+            "answers"
+          ]
+        },
+        {
+          "description": "\"Answer in terminal\": the hook prints nothing.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "defer"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "ErrorCode": {
+      "type": "string",
+      "enum": [
+        "version-mismatch",
+        "bad-message",
+        "unknown-request",
+        "already-resolved",
+        "internal"
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventData"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/EventKind"
+        },
+        "session": {
+          "$ref": "#/$defs/Session"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ts": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "ts",
+        "session",
+        "kind"
+      ]
+    },
+    "EventData": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notificationType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "toolInput": true,
+        "toolUseId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transcriptPath": {
+          "description": "Agent-specific path a resolution watcher may tail (Claude: transcript JSONL).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "EventKind": {
+      "type": "string",
+      "enum": [
+        "session-start",
+        "session-end",
+        "prompt-submitted",
+        "tool-started",
+        "tool-finished",
+        "turn-done",
+        "notification"
+      ]
+    },
+    "Permission": {
+      "type": "object",
+      "properties": {
+        "input": true,
+        "summary": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "input",
+        "summary"
+      ]
+    },
+    "Plan": {
+      "type": "object",
+      "properties": {
+        "markdown": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "markdown"
+      ]
+    },
+    "Question": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "multiSelect": {
+          "type": "boolean",
+          "default": false
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QuestionOption"
+          }
+        },
+        "question": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "options"
+      ]
+    },
+    "QuestionOption": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ]
+    },
+    "QuestionSet": {
+      "type": "object",
+      "properties": {
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Question"
+          }
+        }
+      },
+      "required": [
+        "questions"
+      ]
+    },
+    "Request": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "description": "Agent-specific hints for resolution matching (e.g. Claude `transcript_path`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventData"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/RequestKind"
+        },
+        "permission": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Permission"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Plan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "question": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuestionSet"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session": {
+          "$ref": "#/$defs/Session"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "ts": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "ts",
+        "session",
+        "kind",
+        "timeoutMs"
+      ]
+    },
+    "RequestKind": {
+      "type": "string",
+      "enum": [
+        "permission",
+        "question",
+        "plan"
+      ]
+    },
+    "Resolution": {
+      "type": "string",
+      "enum": [
+        "allowed",
+        "denied",
+        "answered",
+        "deferred",
+        "cancelled"
+      ]
+    },
+    "Role": {
+      "type": "string",
+      "enum": [
+        "hook",
+        "ui",
+        "ctl"
+      ]
+    },
+    "Session": {
+      "description": "An agent session, keyed by `(agent, id)`.",
+      "type": "object",
+      "properties": {
+        "agent": {
+          "type": "string"
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "project": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "terminal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Terminal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "agent",
+        "id",
+        "cwd"
+      ]
+    },
+    "SessionState": {
+      "description": "Daemon-owned session state.",
+      "type": "string",
+      "enum": [
+        "working",
+        "needs-permission",
+        "asking",
+        "plan-review",
+        "done",
+        "idle",
+        "ended"
+      ]
+    },
+    "SessionView": {
+      "description": "An agent session, keyed by `(agent, id)`.",
+      "type": "object",
+      "properties": {
+        "agent": {
+          "type": "string"
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "lastEventAt": {
+          "type": "string"
+        },
+        "project": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "$ref": "#/$defs/SessionState"
+        },
+        "terminal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Terminal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "agent",
+        "id",
+        "cwd",
+        "state",
+        "lastEventAt"
+      ]
+    },
+    "Terminal": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "tty": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

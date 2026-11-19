@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Decision",
+  "description": "A UI's answer to a request.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "allow"
+        },
+        "updatedInput": true
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "deny"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    {
+      "description": "Question text → chosen label or free text (multi-select joined with \", \").",
+      "type": "object",
+      "properties": {
+        "answers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "kind": {
+          "type": "string",
+          "const": "answer"
+        }
+      },
+      "required": [
+        "kind",
+        "answers"
+      ]
+    },
+    {
+      "description": "\"Answer in terminal\": the hook prints nothing.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "defer"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    }
+  ]
+}
