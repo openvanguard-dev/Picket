@@ -1,0 +1,28 @@
+{
+    "hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "allow",
+        "updatedInput": {
+            "questions": [
+                {
+                    "question": "Which color should the file contain?",
+                    "header": "Color",
+                    "options": [
+                        {
+                            "label": "red",
+                            "description": "Write \"red\" to color.txt"
+                        },
+                        {
+                            "label": "blue",
+                            "description": "Write \"blue\" to color.txt"
+                        }
+                    ],
+                    "multiSelect": false
+                }
+            ],
+            "answers": {
+                "Which color should the file contain?": "blue"
+            }
+        }
+    }
+}

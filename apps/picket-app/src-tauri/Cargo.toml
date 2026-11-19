@@ -1,0 +1,33 @@
+[package]
+name = "picket-app"
+version.workspace = true
+description = "Picket tray app: answer coding-agent prompts from your menu bar"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "picket_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-notification = "2.8.1"
+tauri-plugin-positioner = { version = "2.4.0", features = ["tray-icon"] }
+tokio = { version = "1.54.1", features = ["full"] }
+picket-protocol = { version = "0.1.0", path = "../../../crates/picket-protocol" }
+picket-ipc = { version = "0.1.0", path = "../../../crates/picket-ipc" }
+
+

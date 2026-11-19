@@ -1,0 +1,9 @@
+{
+  "session_id": "4c54ec9a-c25f-4e8a-ba9b-7a731e74b15a",
+  "transcript_path": "/home/user/.claude/projects/tmp-picket-fixture-proj/SESSION.jsonl",
+  "cwd": "/tmp/picket-fixture/proj",
+  "scratchpad_dir": "/private/tmp/claude-503/-tmp-picket-fixture-proj/4c54ec9a-c25f-4e8a-ba9b-7a731e74b15a/scratchpad",
+  "prompt_id": "77e83a6f-803b-4ed1-a143-a775d1cceb9c",
+  "hook_event_name": "SessionEnd",
+  "reason": "other"
+}

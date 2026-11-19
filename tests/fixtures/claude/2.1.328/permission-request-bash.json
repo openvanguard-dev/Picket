@@ -1,0 +1,14 @@
+{
+  "session_id": "db953c6b-4235-4fc0-8765-96ec8bdc60ea",
+  "transcript_path": "/home/user/.claude/projects/tmp-picket-fixture-proj/SESSION.jsonl",
+  "cwd": "/tmp/picket-fixture/proj",
+  "prompt_id": "834bcf91-9269-4ec9-a23d-9a4fceb85778",
+  "permission_mode": "default",
+  "effort": {"level": "medium"},
+  "hook_event_name": "PermissionRequest",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "python3 -c \"open('perm.txt','w').write('allowed-by-hook')\"",
+    "description": "Write allowed-by-hook to perm.txt via python3"
+  }
+}

@@ -1,0 +1,358 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" class="pip" data-mood="idle" role="img" aria-label="Pip: Watching">
+  <title>Pip: Watching</title>
+  <!--
+    Pip, the Picket meerkat sentry. Picket "Night Watch" theme.
+    One layered SVG: the UI sets data-mood on the root <svg> to one of
+    idle | working | needs-permission | asking | plan-review | done |
+    denied | timeout | error | offline | no-sessions
+    and the embedded style shows the right layers. No data-mood = idle.
+    Every layer that varies carries data-show="<moods>".
+    Fills come from CSS custom properties (see design/tokens.json "pip")
+    with identical hex fallbacks. No ids, gradients, masks or clip paths,
+    so the art can be inlined many times in one HTML page.
+    Artwork license: proposed CC BY 4.0, pending owner decision.
+  -->
+  <style>
+    svg.pip .c-fur { fill: var(--pip-fur, #C8935A); }
+    svg.pip .c-shade { fill: var(--pip-fur-shade, #A87443); }
+    svg.pip .c-belly { fill: var(--pip-belly, #EED3AE); }
+    svg.pip .c-mask { fill: var(--pip-mask, #5A3A22); }
+    svg.pip .c-eye { fill: var(--pip-eye, #1A1210); }
+    svg.pip .c-glint { fill: var(--pip-eye-glint, #FFFFFF); }
+    svg.pip .c-nose { fill: var(--pip-nose, #3A2416); }
+    svg.pip .c-line { fill: var(--pip-line, #2B1B10); }
+    svg.pip .c-blush { fill: var(--pip-blush, #E9A48A); opacity: 0.85; }
+    svg.pip .c-lantern { fill: var(--pip-lantern, #F2A93B); }
+    svg.pip .c-glow { fill: var(--pip-lantern-glow, #FFE3A3); }
+    svg.pip .c-metal { fill: var(--pip-metal, #3B4A63); }
+    svg.pip .c-paper { fill: var(--pip-paper, #FFF8EA); }
+    svg.pip .c-info { fill: var(--pip-accent-info, #2F6BCB); }
+    svg.pip .c-muted { fill: var(--pip-accent-muted, #6B7890); }
+    svg.pip .c-shadow { fill: var(--pip-line, #2B1B10); opacity: 0.12; }
+    svg.pip .s-line { fill: none; stroke: var(--pip-line, #2B1B10); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    svg.pip .s-eye { fill: none; stroke: var(--pip-eye, #1A1210); stroke-width: 2.6; stroke-linecap: round; }
+    svg.pip .s-brow { fill: none; stroke: var(--pip-line, #2B1B10); stroke-width: 2.4; stroke-linecap: round; }
+    svg.pip .s-arm { fill: none; stroke: var(--pip-fur-shade, #A87443); stroke-width: 8; stroke-linecap: round; }
+    svg.pip .s-metal { fill: none; stroke: var(--pip-metal, #3B4A63); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    svg.pip .s-info { fill: none; stroke: var(--pip-accent-info, #2F6BCB); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    svg.pip .s-muted { fill: none; stroke: var(--pip-accent-muted, #6B7890); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    svg.pip .s-shade { fill: none; stroke: var(--pip-fur-shade, #A87443); stroke-width: 2; stroke-linecap: round; }
+    svg.pip .o-metal { stroke: var(--pip-metal, #3B4A63); stroke-width: 1.6; }
+    svg.pip .o-info { stroke: var(--pip-accent-info, #2F6BCB); stroke-width: 2.4; }
+    svg.pip .o-shade { stroke: var(--pip-fur-shade, #A87443); stroke-width: 1.6; }
+
+    /* Layer switching: hide every variant, then show the ones listed for the mood. */
+    svg.pip [data-show] { display: none; }
+    svg.pip:not([data-mood]) [data-show~="idle"],
+    svg.pip[data-mood="idle"] [data-show~="idle"],
+    svg.pip[data-mood="working"] [data-show~="working"],
+    svg.pip[data-mood="needs-permission"] [data-show~="needs-permission"],
+    svg.pip[data-mood="asking"] [data-show~="asking"],
+    svg.pip[data-mood="plan-review"] [data-show~="plan-review"],
+    svg.pip[data-mood="done"] [data-show~="done"],
+    svg.pip[data-mood="denied"] [data-show~="denied"],
+    svg.pip[data-mood="timeout"] [data-show~="timeout"],
+    svg.pip[data-mood="error"] [data-show~="error"],
+    svg.pip[data-mood="offline"] [data-show~="offline"],
+    svg.pip[data-mood="no-sessions"] [data-show~="no-sessions"] { display: inline; }
+
+    /* Static poses (frame 0 is always the meaningful pose). */
+    svg.pip .pip-head, svg.pip .pip-head-motion, svg.pip .pip-eye, svg.pip .pip-glow,
+    svg.pip .pip-bubble, svg.pip .pip-sparkle, svg.pip .pip-hourglass, svg.pip .pip-sweat,
+    svg.pip .pip-z, svg.pip .pip-breath, svg.pip .pip-dot, svg.pip .pip-pupils {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    svg.pip .pip-head, svg.pip .pip-head-motion { transform-origin: 50% 90%; }
+    svg.pip .pip-breath { transform-origin: 50% 100%; }
+    svg.pip[data-mood="working"] .pip-head { transform: rotate(5deg); }
+    svg.pip[data-mood="needs-permission"] .pip-head { transform: translateY(-2px); }
+    svg.pip[data-mood="asking"] .pip-head { transform: rotate(-10deg); }
+    svg.pip[data-mood="plan-review"] .pip-head { transform: rotate(4deg) translateY(1px); }
+    svg.pip[data-mood="timeout"] .pip-head { transform: rotate(-6deg); }
+    svg.pip[data-mood="error"] .pip-head,
+    svg.pip[data-mood="offline"] .pip-head { transform: translateY(1.5px); }
+
+    /* Gentle motion. Only when the user has not asked for reduced motion. */
+    @media (prefers-reduced-motion: no-preference) {
+      svg.pip:not([data-mood]) .pip-eye,
+      svg.pip[data-mood="idle"] .pip-eye { animation: pip-blink 5.2s ease-in-out infinite; }
+      svg.pip[data-mood="working"] .pip-head-motion { animation: pip-turn 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+      svg.pip[data-mood="working"] .pip-dot { animation: pip-dot 1.8s ease-in-out infinite; }
+      svg.pip[data-mood="working"] .pip-dot:nth-of-type(2) { animation-delay: 0.3s; }
+      svg.pip[data-mood="working"] .pip-dot:nth-of-type(3) { animation-delay: 0.6s; }
+      svg.pip[data-mood="needs-permission"] .pip-glow { animation: pip-pulse 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+      svg.pip[data-mood="asking"] .pip-bubble { animation: pip-float 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+      svg.pip[data-mood="plan-review"] .pip-pupils { animation: pip-read 4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+      svg.pip[data-mood="done"] .pip-sparkle { animation: pip-twinkle 2.6s ease-in-out infinite; }
+      svg.pip[data-mood="done"] .pip-sparkle:nth-of-type(2) { animation-delay: 0.9s; }
+      svg.pip[data-mood="done"] .pip-sparkle:nth-of-type(3) { animation-delay: 1.7s; }
+      svg.pip[data-mood="timeout"] .pip-hourglass { animation: pip-sway 4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+      svg.pip[data-mood="error"] .pip-sweat { animation: pip-drip 3.2s ease-in-out infinite; }
+      svg.pip[data-mood="no-sessions"] .pip-breath { animation: pip-breathe 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+      svg.pip[data-mood="no-sessions"] .pip-z { animation: pip-drift 4.8s ease-in-out infinite; }
+      svg.pip[data-mood="no-sessions"] .pip-z:nth-of-type(2) { animation-delay: 1.2s; }
+    }
+    @keyframes pip-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } }
+    @keyframes pip-turn { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+    @keyframes pip-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes pip-pulse { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.85; transform: scale(1.12); } }
+    @keyframes pip-float { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+    @keyframes pip-read { from { transform: translateX(-1.4px); } to { transform: translateX(1.4px); } }
+    @keyframes pip-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.78); } }
+    @keyframes pip-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+    @keyframes pip-drip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
+    @keyframes pip-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
+    @keyframes pip-drift { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.5; transform: translateY(-2px); } }
+  </style>
+
+  <!-- Ground shadow (all moods) -->
+  <ellipse class="c-shadow" cx="84" cy="149" rx="48" ry="5"/>
+
+  <!-- ===== Upright sentry pose (every mood except no-sessions) ===== -->
+  <g class="pip-upright" data-show="idle working needs-permission asking plan-review done denied timeout error offline">
+    <g class="pip-tail">
+      <path class="c-shade" d="M94 132 C110 152 134 150 140 122 C141 118 137 117 136 121 C130 140 112 142 100 128 Z"/>
+      <path class="c-mask" d="M140 122 C141 116 136 115 135.6 121.5 C135.4 125 139.4 125.5 140 122 Z"/>
+    </g>
+
+    <g class="pip-body">
+      <path class="c-fur" d="M80 70 C96 70 104 92 105 116 C106 136 97 147 80 147 C63 147 54 136 55 116 C56 92 64 70 80 70 Z"/>
+      <ellipse class="c-belly" cx="80" cy="119" rx="15" ry="25"/>
+      <ellipse class="c-shade" cx="68.5" cy="147" rx="10" ry="4.5"/>
+      <ellipse class="c-shade" cx="91.5" cy="147" rx="10" ry="4.5"/>
+    </g>
+
+    <!-- Paws / arms -->
+    <g class="pip-paws pip-paws-held" data-show="idle working asking timeout error offline">
+      <path class="s-arm" d="M63 86 L71 97"/>
+      <path class="s-arm" d="M97 86 L89 97"/>
+      <ellipse class="c-shade" cx="72" cy="99" rx="5.5" ry="4.5"/>
+      <ellipse class="c-shade" cx="88" cy="99" rx="5.5" ry="4.5"/>
+    </g>
+
+    <g class="pip-paws pip-paws-lantern" data-show="needs-permission">
+      <path class="s-arm" d="M63 86 L71 97"/>
+      <ellipse class="c-shade" cx="72" cy="99" rx="5.5" ry="4.5"/>
+      <g class="pip-lantern">
+        <circle class="c-glow pip-glow" cx="128" cy="69" r="19" opacity="0.55"/>
+        <path class="s-metal" d="M121.5 57 Q128 46 134.5 57"/>
+        <rect class="c-metal" x="120" y="56" width="16" height="5" rx="2"/>
+        <rect class="c-lantern o-metal" x="121.5" y="61" width="13" height="15" rx="3"/>
+        <path class="c-glow" d="M128 63.5 Q132 69 128 73.5 Q124 69 128 63.5 Z"/>
+        <rect class="c-metal" x="120" y="76" width="16" height="4" rx="1.5"/>
+      </g>
+      <path class="s-arm" d="M97 88 L125 53"/>
+      <circle class="c-shade" cx="126" cy="51.5" r="5.5"/>
+    </g>
+
+    <g class="pip-paws pip-paws-cheer" data-show="done">
+      <path class="s-arm" d="M63 86 L49 66"/>
+      <path class="s-arm" d="M97 86 L111 66"/>
+      <circle class="c-shade" cx="48" cy="63.5" r="5.5"/>
+      <circle class="c-shade" cx="112" cy="63.5" r="5.5"/>
+    </g>
+
+    <g class="pip-paws pip-paws-stop" data-show="denied">
+      <path class="s-arm" d="M63 86 L71 97"/>
+      <ellipse class="c-shade" cx="72" cy="99" rx="5.5" ry="4.5"/>
+      <path class="s-arm" d="M97 88 L116 68"/>
+      <circle class="c-belly o-shade" cx="111.5" cy="49.5" r="3.4"/>
+      <circle class="c-belly o-shade" cx="117" cy="46" r="3.4"/>
+      <circle class="c-belly o-shade" cx="123" cy="46" r="3.4"/>
+      <circle class="c-belly o-shade" cx="128.5" cy="49.5" r="3.4"/>
+      <circle class="c-belly o-shade" cx="120" cy="59" r="10"/>
+      <ellipse class="c-nose" cx="120" cy="61" rx="4.2" ry="3.2"/>
+    </g>
+
+    <g class="pip-paws pip-paws-scroll" data-show="plan-review">
+      <path class="s-arm" d="M63 86 L59 99"/>
+      <path class="s-arm" d="M97 86 L101 99"/>
+      <rect class="c-paper o-metal" x="61" y="90" width="38" height="26" rx="1.5"/>
+      <path class="s-muted" d="M66 97 H93 M66 102.5 H89 M66 108 H92"/>
+      <rect class="c-paper o-metal" x="57" y="86" width="46" height="6" rx="3"/>
+      <rect class="c-paper o-metal" x="57" y="114" width="46" height="6" rx="3"/>
+      <circle class="c-shade" cx="58" cy="103" r="5"/>
+      <circle class="c-shade" cx="102" cy="103" r="5"/>
+    </g>
+
+    <!-- Head: .pip-head holds the static pose, .pip-head-motion the animation -->
+    <g class="pip-head">
+      <g class="pip-head-motion">
+        <g class="pip-ears pip-ears-rest" data-show="idle working asking plan-review done denied timeout">
+          <circle class="c-shade" cx="56" cy="44" r="7"/>
+          <circle class="c-mask" cx="57" cy="45" r="3.5"/>
+          <circle class="c-shade" cx="104" cy="44" r="7"/>
+          <circle class="c-mask" cx="103" cy="45" r="3.5"/>
+        </g>
+        <g class="pip-ears pip-ears-up" data-show="needs-permission">
+          <ellipse class="c-shade" cx="59" cy="33" rx="6.5" ry="8" transform="rotate(-18 59 33)"/>
+          <ellipse class="c-mask" cx="59.6" cy="34" rx="3" ry="4.2" transform="rotate(-18 59.6 34)"/>
+          <ellipse class="c-shade" cx="101" cy="33" rx="6.5" ry="8" transform="rotate(18 101 33)"/>
+          <ellipse class="c-mask" cx="100.4" cy="34" rx="3" ry="4.2" transform="rotate(18 100.4 34)"/>
+        </g>
+        <g class="pip-ears pip-ears-down" data-show="error offline">
+          <ellipse class="c-shade" cx="54" cy="55" rx="8.5" ry="4.5" transform="rotate(32 54 55)"/>
+          <ellipse class="c-mask" cx="55" cy="55" rx="4" ry="2" transform="rotate(32 55 55)"/>
+          <ellipse class="c-shade" cx="106" cy="55" rx="8.5" ry="4.5" transform="rotate(-32 106 55)"/>
+          <ellipse class="c-mask" cx="105" cy="55" rx="4" ry="2" transform="rotate(-32 105 55)"/>
+        </g>
+
+        <path class="c-fur" d="M80 28 C100 28 106 42 104 56 C102 70 90 84 80 85 C70 84 58 70 56 56 C54 42 60 28 80 28 Z"/>
+        <path class="c-shade" d="M70 31.5 C76 29.5 84 29.5 90 31.5 C86 34 74 34 70 31.5 Z"/>
+        <ellipse class="c-belly" cx="80" cy="70" rx="12" ry="13"/>
+        <ellipse class="c-mask" cx="68" cy="54.5" rx="8.5" ry="7" transform="rotate(-28 68 54.5)"/>
+        <ellipse class="c-mask" cx="92" cy="54.5" rx="8.5" ry="7" transform="rotate(28 92 54.5)"/>
+
+        <g class="pip-blush" data-show="done timeout">
+          <ellipse class="c-blush" cx="60.5" cy="66" rx="5" ry="3"/>
+          <ellipse class="c-blush" cx="99.5" cy="66" rx="5" ry="3"/>
+        </g>
+
+        <!-- Eyes -->
+        <g class="pip-eyes pip-eyes-open" data-show="idle asking">
+          <g class="pip-eye"><circle class="c-eye" cx="68" cy="54" r="3.9"/><circle class="c-glint" cx="69.4" cy="52.5" r="1.3"/></g>
+          <g class="pip-eye"><circle class="c-eye" cx="92" cy="54" r="3.9"/><circle class="c-glint" cx="93.4" cy="52.5" r="1.3"/></g>
+        </g>
+        <g class="pip-eyes pip-eyes-track" data-show="working">
+          <circle class="c-eye" cx="70.5" cy="54" r="3.7"/><circle class="c-glint" cx="71.8" cy="52.6" r="1.2"/>
+          <circle class="c-eye" cx="94.5" cy="54" r="3.7"/><circle class="c-glint" cx="95.8" cy="52.6" r="1.2"/>
+        </g>
+        <g class="pip-eyes pip-eyes-wide" data-show="needs-permission">
+          <circle class="c-glint" cx="68" cy="53.5" r="5.6"/>
+          <circle class="c-eye" cx="68" cy="53.5" r="4.4"/><circle class="c-glint" cx="69.6" cy="51.8" r="1.6"/>
+          <circle class="c-glint" cx="92" cy="53.5" r="5.6"/>
+          <circle class="c-eye" cx="92" cy="53.5" r="4.4"/><circle class="c-glint" cx="93.6" cy="51.8" r="1.6"/>
+        </g>
+        <g class="pip-eyes pip-eyes-down" data-show="plan-review">
+          <g class="pip-pupils">
+            <circle class="c-eye" cx="68" cy="56" r="3.3"/><circle class="c-glint" cx="69.1" cy="54.8" r="1"/>
+            <circle class="c-eye" cx="92" cy="56" r="3.3"/><circle class="c-glint" cx="93.1" cy="54.8" r="1"/>
+          </g>
+        </g>
+        <g class="pip-eyes pip-eyes-happy" data-show="done">
+          <path class="s-eye" d="M63.5 56 Q68 49.5 72.5 56"/>
+          <path class="s-eye" d="M87.5 56 Q92 49.5 96.5 56"/>
+        </g>
+        <g class="pip-eyes pip-eyes-firm" data-show="denied">
+          <ellipse class="c-eye" cx="68" cy="55" rx="4" ry="2.7"/><circle class="c-glint" cx="69.4" cy="54.2" r="1"/>
+          <ellipse class="c-eye" cx="92" cy="55" rx="4" ry="2.7"/><circle class="c-glint" cx="93.4" cy="54.2" r="1"/>
+        </g>
+        <g class="pip-eyes pip-eyes-half" data-show="timeout">
+          <path class="c-eye" d="M63.8 54 A4.2 4.2 0 0 0 72.2 54 Z"/>
+          <path class="c-eye" d="M87.8 54 A4.2 4.2 0 0 0 96.2 54 Z"/>
+          <path class="s-eye" d="M63.2 53.6 H72.8 M87.2 53.6 H96.8"/>
+        </g>
+        <g class="pip-eyes pip-eyes-worried" data-show="error offline">
+          <circle class="c-eye" cx="68" cy="54.5" r="3.6"/><circle class="c-glint" cx="68.9" cy="52.9" r="1.3"/>
+          <circle class="c-eye" cx="92" cy="54.5" r="3.6"/><circle class="c-glint" cx="91.1" cy="52.9" r="1.3"/>
+        </g>
+
+        <!-- Brows -->
+        <g class="pip-brows">
+          <path class="s-brow pip-brows-relaxed" data-show="idle plan-review" d="M62 45 Q67 42.5 72.5 44.5 M98 45 Q93 42.5 87.5 44.5"/>
+          <path class="s-brow pip-brows-focused" data-show="working" d="M62 43.5 L73 46 M98 43.5 L87 46"/>
+          <path class="s-brow pip-brows-alert" data-show="needs-permission" d="M61 41 Q67 36 73 39.5 M99 41 Q93 36 87 39.5"/>
+          <path class="s-brow pip-brows-quizzical" data-show="asking" d="M62 45 L73 45.5 M87 40.5 Q93 34.5 99 39.5"/>
+          <path class="s-brow pip-brows-happy" data-show="done" d="M62 42.5 Q67 39.5 72.5 42 M98 42.5 Q93 39.5 87.5 42"/>
+          <path class="s-brow pip-brows-firm" data-show="denied" d="M62.5 44.5 L73 44.5 M97.5 44.5 L87 44.5"/>
+          <path class="s-brow pip-brows-sheepish" data-show="timeout" d="M62 45 Q67 44 73 41.5 M98 45 Q93 44 87 41.5"/>
+          <path class="s-brow pip-brows-worried" data-show="error offline" d="M62 45.5 Q67 44.5 73 40 M98 45.5 Q93 44.5 87 40"/>
+        </g>
+
+        <!-- Nose -->
+        <path class="c-nose pip-nose" d="M75.5 66 Q80 63.5 84.5 66 Q83 70.5 80 71 Q77 70.5 75.5 66 Z"/>
+
+        <!-- Mouths -->
+        <g class="pip-mouth">
+          <path class="s-line pip-mouth-calm" data-show="idle" d="M80 71 V75 M75 75.5 Q77.5 78.5 80 75.5 Q82.5 78.5 85 75.5"/>
+          <path class="s-line pip-mouth-focus" data-show="working" d="M80 71 V75 M77 77 H83"/>
+          <ellipse class="c-line pip-mouth-o" data-show="needs-permission" cx="80" cy="77.5" rx="2.3" ry="2.9"/>
+          <path class="s-line pip-mouth-hmm" data-show="asking plan-review" d="M80 71 V74.5 M76.5 77.5 Q80 78.5 84 75.5"/>
+          <path class="c-line pip-mouth-smile" data-show="done" d="M73.5 74.5 Q80 84.5 86.5 74.5 Q80 77 73.5 74.5 Z"/>
+          <path class="s-line pip-mouth-flat" data-show="denied" d="M80 71 V74.5 M75.5 77 H84.5"/>
+          <path class="s-line pip-mouth-sheepish" data-show="timeout" d="M80 71 V74.5 M76 77.5 Q80 79.5 85 75.5"/>
+          <path class="s-line pip-mouth-wobble" data-show="error offline" d="M74.5 78 Q77.25 75.5 80 78 Q82.75 80.5 85.5 78"/>
+        </g>
+
+        <!-- Reading glasses (plan-review) -->
+        <g class="pip-glasses" data-show="plan-review">
+          <circle class="c-glint" cx="68" cy="55" r="8.4" opacity="0.18"/>
+          <circle class="c-glint" cx="92" cy="55" r="8.4" opacity="0.18"/>
+          <circle class="s-metal" cx="68" cy="55" r="8.4"/>
+          <circle class="s-metal" cx="92" cy="55" r="8.4"/>
+          <path class="s-metal" d="M76.4 54 Q80 51.5 83.6 54 M59.6 53.5 L55.5 50.5 M100.4 53.5 L104.5 50.5"/>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===== Curled sleeping pose (no-sessions) ===== -->
+  <g class="pip-curled" data-show="no-sessions">
+    <g class="pip-breath">
+      <path class="c-shade" d="M118 134 C130 146 104 154 76 150 C62 148 56 144 58 140 C70 146 100 148 112 138 Z"/>
+      <ellipse class="c-fur" cx="90" cy="128" rx="36" ry="20"/>
+      <path class="s-shade" d="M80 110.5 Q84 114 82 118 M92 109 Q96 112.5 94 117 M104 111 Q108 114.5 106 118.5"/>
+      <ellipse class="c-belly" cx="88" cy="138" rx="22" ry="7"/>
+      <path class="c-mask" d="M60 141.5 C56 142 55 139.5 58 139 C60 139 61.5 140.5 60 141.5 Z"/>
+      <ellipse class="c-shade" cx="66" cy="142" rx="7" ry="3.5"/>
+      <circle class="c-shade" cx="66" cy="112" r="6"/>
+      <circle class="c-mask" cx="66.5" cy="112.5" r="3"/>
+      <ellipse class="c-fur" cx="56" cy="124" rx="18" ry="14.5"/>
+      <ellipse class="c-belly" cx="43" cy="130" rx="10" ry="7"/>
+      <circle class="c-nose" cx="34.5" cy="130.5" r="2.8"/>
+      <ellipse class="c-mask" cx="50" cy="122" rx="6.5" ry="5" transform="rotate(-15 50 122)"/>
+      <path class="s-eye" d="M46 122 Q50 125.5 54 122"/>
+    </g>
+  </g>
+
+  <!-- ===== Accessories ===== -->
+  <g class="pip-acc pip-dots" data-show="working">
+    <rect class="c-paper o-info" x="110" y="24" width="34" height="17" rx="8.5"/>
+    <circle class="c-info pip-dot" cx="119" cy="32.5" r="2.6"/>
+    <circle class="c-info pip-dot" cx="127" cy="32.5" r="2.6"/>
+    <circle class="c-info pip-dot" cx="135" cy="32.5" r="2.6"/>
+  </g>
+
+  <g class="pip-acc pip-bubble" data-show="asking">
+    <circle class="c-paper o-info" cx="103" cy="53" r="2"/>
+    <circle class="c-paper o-info" cx="109" cy="45" r="3.2"/>
+    <circle class="c-paper o-info" cx="125" cy="27" r="15"/>
+    <path class="s-info" d="M119.5 22.5 Q119.5 16.5 125 16.5 Q130.5 16.5 130.5 22 Q130.5 25.5 126.5 27 Q125 27.7 125 30.5" stroke-width="3"/>
+    <circle class="c-info" cx="125" cy="35.5" r="2"/>
+  </g>
+
+  <g class="pip-acc pip-sparkles" data-show="done">
+    <path class="c-lantern pip-sparkle" d="M131 28 Q131 38 141 38 Q131 38 131 48 Q131 38 121 38 Q131 38 131 28 Z"/>
+    <path class="c-lantern pip-sparkle" d="M30 36 Q30 43 37 43 Q30 43 30 50 Q30 43 23 43 Q30 43 30 36 Z"/>
+    <path class="c-lantern pip-sparkle" d="M138 62 Q138 66.5 142.5 66.5 Q138 66.5 138 71 Q138 66.5 133.5 66.5 Q138 66.5 138 62 Z"/>
+  </g>
+
+  <g class="pip-acc pip-hourglass" data-show="timeout">
+    <path class="c-paper o-metal" d="M27 112 L41 112 Q41 120 35.6 126 Q41 132 41 140 L27 140 Q27 132 32.4 126 Q27 120 27 112 Z"/>
+    <path class="c-lantern" d="M31 117.5 L37 117.5 Q36 121.5 34 123 Q32 121.5 31 117.5 Z"/>
+    <path class="c-lantern" d="M28.6 138.6 Q34 128.5 39.4 138.6 Z"/>
+    <rect class="c-metal" x="24" y="108.5" width="20" height="4" rx="1.6"/>
+    <rect class="c-metal" x="24" y="139.5" width="20" height="4" rx="1.6"/>
+  </g>
+
+  <g class="pip-acc pip-sweat" data-show="error">
+    <path class="c-info" d="M111 30 Q116.5 38 114 41.8 Q111 44.5 108 41.8 Q105.5 38 111 30 Z"/>
+  </g>
+
+  <g class="pip-acc pip-cable" data-show="offline">
+    <path class="s-metal" d="M4 146 C14 146 16 134 25 134" stroke-width="2.6"/>
+    <rect class="c-metal" x="24" y="127.5" width="11" height="13" rx="2.5"/>
+    <rect class="c-metal" x="35" y="130" width="5.5" height="2.2" rx="1"/>
+    <rect class="c-metal" x="35" y="135.8" width="5.5" height="2.2" rx="1"/>
+    <rect class="c-paper o-metal" x="46.5" y="127" width="10" height="14" rx="2.5"/>
+    <rect class="c-metal" x="48.5" y="130.2" width="3" height="2" rx="0.8"/>
+    <rect class="c-metal" x="48.5" y="135.8" width="3" height="2" rx="0.8"/>
+    <path class="s-muted" d="M43.5 119.5 V123 M38.8 120.8 L40.6 123.6 M48.2 120.8 L46.4 123.6" stroke-width="1.8"/>
+  </g>
+
+  <g class="pip-acc pip-zz" data-show="no-sessions">
+    <path class="s-muted pip-z" d="M64 92 H71 L64 99 H71"/>
+    <path class="s-muted pip-z" d="M78 74 H88 L78 84 H88" stroke-width="2.8"/>
+  </g>
+</svg>
