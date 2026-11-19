@@ -54,6 +54,16 @@ describe("Companion Pip", () => {
     expect(transport.responses[0].decision).toEqual({ kind: "deny" });
   });
 
+  it("labels the bubble by the request it shows, not the overall state", async () => {
+    const { container } = await renderCompanion({
+      sessions: [view("web-app", "asking"), view("api-service", "needs-permission")],
+      pending: [question("q1", "web-app", at(0)), permission("p1", "api-service", at(5))],
+    });
+    expect(await screen.findByText("Has a question")).toBeInTheDocument();
+    expect(screen.queryByText("Needs your OK")).toBeNull();
+    expect(container.querySelector("svg.pip")!.getAttribute("data-mood")).toBe("asking");
+  });
+
   it("answers a simple question with one tap", async () => {
     const { transport } = await renderCompanion({
       sessions: [view("web-app", "asking")],

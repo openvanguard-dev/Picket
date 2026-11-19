@@ -46,11 +46,17 @@
   let root: HTMLElement | undefined = $state();
 
   const current: Request | undefined = $derived($store.pending[0]);
+  /** The bubble's badge describes the request it shows, not the overall state. */
+  const REQUEST_MOOD: Record<Request["kind"], Mood> = {
+    permission: "needs-permission",
+    question: "asking",
+    plan: "plan-review",
+  };
   const waitingMore = $derived(Math.max(0, $store.pending.length - 1));
   const pipSize = $derived(PIP_POINTS[$settings.size]);
   const top = $derived($settings.corner.startsWith("top"));
   const left = $derived($settings.corner.endsWith("left"));
-  const pipMood: Mood = $derived(current ? $mood : (flash?.mood ?? $mood));
+  const pipMood: Mood = $derived(current ? REQUEST_MOOD[current.kind] : (flash?.mood ?? $mood));
   const still = $derived($settings.animation === "still");
 
   function show(next: NonNullable<Flash>, ms: number) {
@@ -215,7 +221,7 @@
   {#if current}
     <section class="bubble" aria-live="polite" aria-label="Waiting for you">
       <div class="head">
-        <StateBadge mood={$mood} />
+        <StateBadge mood={REQUEST_MOOD[current.kind]} />
         <span class="where caption">{projectName(current.session)}{terminalName(current.session) ? ` · ${terminalName(current.session)}` : ""}</span>
       </div>
       {#if current.kind === "permission"}

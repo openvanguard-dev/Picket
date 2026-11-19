@@ -2,6 +2,12 @@
 
 Thanks for helping. Picket is Apache-2.0 licensed. By contributing you agree your work is released under that licence.
 
+Start here:
+- [User guide](docs/user-guide.md): what Picket does and how people use it.
+- [Protocol guide](docs/protocol-guide.md): how the pieces talk, building a UI or an agent adapter.
+- [Protocol spec](spec/protocol.md) and [UI guidelines](spec/ui-guidelines.md): the binding rules.
+- [Design plan](docs/design-plan.md), [spike findings](docs/spike-findings.md), [e2e results](docs/e2e-results.md): why things are the way they are.
+
 ## Principles
 These are not negotiable, and reviews check them:
 - **Never auto-allow.** Only an explicit `response` from a UI or `ctl` client may produce `allow`, `deny` or `answer`. No default, timeout, rule or error path may approve anything.
@@ -45,10 +51,7 @@ pnpm exec vitest run
 pnpm build
 cargo check -p picket-app
 ```
-Real-agent end-to-end tests drive an actual `claude` binary. They are opt-in and never run in CI:
-```sh
-PICKET_E2E_REAL=1 cargo test -p picket-e2e
-```
+`crates/picket/tests/acceptance.rs` runs the real `picket` binary against recorded Claude Code payloads (acceptance tests F1–F9). Tests against a live agent are manual for now: [docs/e2e-results.md](docs/e2e-results.md) records the scenarios and how they were driven (Claude Code inside `tmux`, `picket ctl` as the UI). `crates/picket-e2e` is reserved for automating them.
 
 ## Changing the protocol
 `spec/protocol.md` and `crates/picket-protocol` are frozen per version. To change the wire format:
@@ -61,8 +64,42 @@ PICKET_E2E_REAL=1 cargo test -p picket-e2e
    ```
    `tests/schemas.rs` fails when `spec/schemas/` is out of date or when a message `type` in the spec has no schema.
 
+## Working on the app
+```sh
+cd apps/picket-app
+pnpm tauri dev                     # the real app, talking to your daemon (starts one if needed)
+PICKET_DEMO=1 pnpm tauri dev       # the real app with scripted demo data, no daemon
+pnpm dev                           # the UI in a browser at http://localhost:1420 with demo data
+                                   # add ?view=companion for Companion Pip
+```
+- `PICKET_BIN=/path/to/picket` tells the app which `picket` to start as the daemon (useful with `target/debug/picket`).
+- `PICKET_APP_DEBUG=1` traces tray clicks, focus changes, popover placement and forwarded messages on stderr. `PICKET_LOG=debug` does the same for `picket` itself.
+- Use a scratch project for live testing. Point the installer at it with `picket install claude --settings <scratch>/.claude/settings.json` so your own `~/.claude` stays untouched.
+- One frontend serves two windows: the popover (`App.svelte`) and the companion (`Companion.svelte`), chosen by window label in `src/routes/+page.svelte`. Appearance settings live on the Rust side (`src-tauri/src/settings.rs`) and reach both windows through the `picket://settings` event.
+- Colours, type and motion come only from `design/tokens.css`; Pip comes only from `design/pip/pip.svg`. Follow [spec/ui-guidelines.md](spec/ui-guidelines.md): every state has a text label, Pip is never the only signal, and Reduce Motion and Reduce Transparency always win.
+
+### Screenshots in the docs
+They are generated from the browser demo, so anyone can refresh them after a UI change:
+```sh
+cd apps/picket-app
+pnpm dev &                                  # Vite on :1420
+node scripts/screenshots.mjs                # writes docs/screenshots/*.png (needs Google Chrome)
+```
+
+### Design files
+- `design/tokens.json` → `node design/build-tokens.mjs` → `design/tokens.css`
+- `design/pip/pip.svg` (all moods and character themes) → `node design/pip/export-states.mjs` and `node design/build-gallery.mjs`
+- `design/reference/` holds the original design artifacts (character themes, variants canvas) for reference.
+
 ## Agent adapters
 New adapter behaviour must be backed by recorded payloads under `tests/fixtures/<agent>/<version>/`, with personal paths scrubbed. Note which agent version you verified against.
+
+## Pull request checklist
+- [ ] The checks above pass (they match CI).
+- [ ] New behaviour has tests next to the code or under `tests/`; UI changes have Vitest tests.
+- [ ] The principles at the top still hold (never auto-allow, fail open, local only).
+- [ ] Docs updated: the user guide for anything users see, the protocol spec and guide for wire changes, and screenshots if the UI changed.
+- [ ] No personal paths, tokens or real prompts in fixtures or screenshots.
 
 ## Commits and pull requests
 - Small, focused commits. Subject in the imperative mood, at most about 72 characters (for example `Add Codex PermissionRequest mapping`), then a blank line and a body explaining why.
