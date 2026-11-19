@@ -42,7 +42,7 @@ Good to know:
 | `apps/picket-app` | Tauri v2 + SvelteKit tray app |
 | `spec/` | [Protocol](spec/protocol.md), [JSON Schemas](spec/schemas/), [UI guidelines](spec/ui-guidelines.md) |
 | `docs/` | [Design plan](docs/design-plan.md), [prior art](docs/prior-art.md), [spike findings](docs/spike-findings.md), [e2e results](docs/e2e-results.md) |
-| `design/` | Design tokens and the Pip mascot |
+| `design/` | Design tokens, the Pip mascot, and [character theme designs](design/reference/character-themes/) (reference) |
 
 ## Building from source
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and the protocol-change policy.
