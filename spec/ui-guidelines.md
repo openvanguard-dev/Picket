@@ -179,6 +179,27 @@ Contrast ratios (WCAG 2.x relative luminance), computed from `tokens.json`:
 
 `tokens.css` puts light values on bare `:root`. Dark values apply under `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` and under `:root[data-theme="dark"]`, both with `color-scheme: dark`. So by default a UI follows the OS, and `data-theme="light"` or `data-theme="dark"` on `<html>` forces a theme. Set `body { background: var(--color-fog-page); color: var(--color-text-primary); }`.
 
+### Character themes (Pip costumes)
+Users can dress Pip in one of six character themes. Set `data-skin` on the root `<svg class="pip">` next to `data-mood`:
+
+| `data-skin` | Name |
+|---|---|
+| `nightwatch` (default) | Night Watch |
+| `scout` | Scout |
+| `nightowl` | Night Owl |
+| `tinkerer` | Tinkerer |
+| `frost` | Frost (palette only) |
+| `vanguard` | Vanguard |
+
+Rules:
+- A missing or unknown `data-skin` shows Night Watch.
+- **A theme changes only Pip's outfit and fur.** State colours, badge labels, icons and copy never change with the theme.
+- Every Pip in a UI uses the same theme. Previews in a picker may show other themes.
+- Costume props give way to state props: the Vanguard spear steps aside for the lantern, bubble, sparkles and stop paw, and its shield steps aside for the scroll, hourglass and cable.
+- The theme is a per-device preference. The tray app stores it locally (`picket.skin`) and never sends it to the daemon.
+
+Artwork and the full design are in `design/reference/character-themes/`.
+
 ## 8. Menu-bar glyphs (macOS)
 
 Coloured faces render badly in the menu bar, so the menu bar uses monochrome template glyphs: black plus alpha only, no colour. macOS tints them for light and dark menu bars and for the highlighted state.

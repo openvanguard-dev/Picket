@@ -1,6 +1,6 @@
 # Pip character themes (reference)
 
-Design reference for letting users choose a costume for Pip. These files are the owner's design work, copied from two design artifacts on 2026-11-19. They are **reference only**: the app still ships the original Night Watch Pip from `design/pip/pip.svg`. The intended in-app setting is "Character theme".
+Design reference for letting users choose a costume for Pip. These files are the owner's design work, copied from two design artifacts on 2026-11-19. The themed artwork now ships in the app: `design/pip/pip.svg` carries every costume layer, and the tray app's **Character theme** picker (header button) sets `data-skin`. The canvas files below remain the design source.
 
 ## The themes
 Every theme supports all 11 states (`spec/ui-guidelines.md`). A theme changes only Pip's outfit and fur. Status colours, labels and icons never change with the theme, so a state's meaning never depends on the costume.
@@ -50,8 +50,10 @@ Sources (private to the owner):
 - Gallery with themes: https://claude.ai/artifact/H8w6q8VKdabXMJew8uGhAR
 - Variants canvas: https://claude.ai/artifact/7LP1wM2VNtCKofHf5k6qm2
 
-## Bringing it into the app (not done yet)
-1. Merge the themed layers into `design/pip/pip.svg` and its styles, and regenerate `design/pip/states/` and `design/gallery.html`.
-2. Add a "Character theme" setting to the tray app that sets `data-skin` on every Pip, persisted locally.
-3. Add snapshot tests for every theme × state, and check that the face plus text label still read at 32–48 px.
-4. Decide the licence for the costume artwork (see `spec/ui-guidelines.md`, licensing).
+## In the app
+- [x] Themed layers and styles merged into `design/pip/pip.svg`; `design/pip/states/` and `design/gallery.html` regenerated.
+- [x] Tray app: **Character theme** button in the popover header opens a radio-group picker with a live Pip preview per theme. The choice is stored locally (`picket.skin`) and applies to every Pip (`apps/picket-app/src/lib/skins.ts`).
+- [x] Tests: theme storage, picker behaviour, every Pip following the theme, labels unchanged, and every theme present in `pip.svg`.
+- [x] Rendered from `design/pip/pip.svg` at 120 px: `docs/screenshots/character-themes.png`.
+- [ ] Visual check of every theme × state at 32–48 px inside the real popover.
+- [ ] Licence for the costume artwork (see `spec/ui-guidelines.md`, licensing).

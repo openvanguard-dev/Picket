@@ -1,7 +1,8 @@
 <!--
-  The popover: header (Pip + required label + pending count), the pending queue
-  (oldest first), then sessions. Keyboard: ↑/↓ or j/k move between cards,
-  a = allow, d = deny, t = answer in terminal, Enter sends a question's answer.
+  The popover: header (Pip + required label + pending count + character theme button),
+  the pending queue (oldest first), then sessions. Keyboard: ↑/↓ or j/k move between
+  cards, a = allow, d = deny, t = answer in terminal, Enter sends a question's answer.
+  Shortcuts pause while the character theme picker is open.
 -->
 <script lang="ts">
   import { onMount, tick } from "svelte";
@@ -16,6 +17,7 @@
   import QuestionCard from "./QuestionCard.svelte";
   import SessionsList from "./SessionsList.svelte";
   import StateBadge from "./StateBadge.svelte";
+  import ThemePicker from "./ThemePicker.svelte";
 
   interface Props {
     transport: Transport;
@@ -28,6 +30,14 @@
   const mood = store.mood;
 
   let now = $state(Date.now());
+  let picking = $state(false);
+  let themeButton: HTMLButtonElement | undefined = $state();
+
+  async function closePicker() {
+    picking = false;
+    await tick();
+    themeButton?.focus();
+  }
   let busy: Record<string, boolean> = $state({});
   let failed: Record<string, boolean> = $state({});
   let queueEl: HTMLElement | undefined = $state();
@@ -104,7 +114,7 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (hasModifier(e) || isEditable(e.target)) return;
+    if (picking || hasModifier(e) || isEditable(e.target)) return;
     const arrow = e.key === "ArrowDown" || e.key === "ArrowUp";
     // Arrow keys belong to radio groups and other inputs.
     if (arrow && e.target instanceof HTMLInputElement) return;
@@ -149,10 +159,25 @@
         <span class="count" data-testid="pending-count">{$store.pending.length} waiting</span>
       {/if}
     {/if}
+    <button
+      type="button"
+      class="theme-button"
+      aria-label="Character theme"
+      aria-expanded={picking}
+      title="Character theme"
+      bind:this={themeButton}
+      onclick={() => (picking ? closePicker() : (picking = true))}
+    >
+      <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+        <path d="M5.5 2.5 3 3.8 1.8 7l2 .9V13.5h8.4V7.9l2-.9L13 3.8l-2.5-1.3a2.5 2.5 0 0 1-5 0Z" />
+      </svg>
+    </button>
   </header>
 
   <main class="body">
-    {#if hero}
+    {#if picking}
+      <ThemePicker mood={$mood} ondone={closePicker} />
+    {:else if hero}
       <div class="empty" role="status" aria-live="polite">
         <Pip mood={$mood} size={160} />
         <StateBadge mood={$mood} />
@@ -178,7 +203,7 @@
     {/if}
   </main>
 
-  {#if $store.pending.length}
+  {#if $store.pending.length && !picking}
     <footer class="keys caption muted" aria-hidden="true">
       <span><kbd>j</kbd><kbd>k</kbd> move</span>
       <span><kbd>a</kbd> allow</span>
@@ -222,6 +247,37 @@
     font-size: var(--type-label-size);
     line-height: var(--type-label-line);
     color: var(--color-text-secondary);
+  }
+  .theme-button {
+    flex: none;
+    margin-left: auto;
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+  .theme-button:hover,
+  .theme-button[aria-expanded="true"] {
+    background: var(--color-fog-raised);
+    color: var(--color-text-primary);
+  }
+  .theme-button:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  .ico {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .count {
     flex: none;

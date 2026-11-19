@@ -1,136 +1,242 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" class="pip" data-mood="timeout" role="img" aria-label="Pip: Timed out">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" class="pip" data-skin="nightwatch" data-mood="timeout" role="img" aria-label="Pip: Timed out">
   <title>Pip: Timed out</title>
   <!--
-    Pip, the Picket meerkat sentry. Picket "Night Watch" theme.
-    One layered SVG: the UI sets data-mood on the root <svg> to one of
-    idle | working | needs-permission | asking | plan-review | done |
-    denied | timeout | error | offline | no-sessions
-    and the embedded style shows the right layers. No data-mood = idle.
-    Every layer that varies carries data-show="<moods>".
-    Fills come from CSS custom properties (see design/tokens.json "pip")
-    with identical hex fallbacks. No ids, gradients, masks or clip paths,
-    so the art can be inlined many times in one HTML page.
-    Artwork license: proposed CC BY 4.0, pending owner decision.
+    Pip, the Picket meerkat sentry. One layered SVG with two switches on the root <svg>:
+    - data-mood: idle | working | needs-permission | asking | plan-review | done |
+      denied | timeout | error | offline | no-sessions (no data-mood = idle).
+      Layers that vary by state carry data-show="<moods>".
+    - data-skin (character theme): nightwatch (default) | scout | nightowl | tinkerer |
+      frost | vanguard. Costume layers carry data-skin-show="<skins>"; frost only swaps
+      the pip fur tokens. A theme never changes status colours, labels or meaning.
+    Fills come from the pip CSS custom properties in design/tokens.css, with fallbacks.
+    Character themes: design/reference/character-themes/.
   -->
-  <style>
-    svg.pip .c-fur { fill: var(--pip-fur, #C8935A); }
-    svg.pip .c-shade { fill: var(--pip-fur-shade, #A87443); }
-    svg.pip .c-belly { fill: var(--pip-belly, #EED3AE); }
-    svg.pip .c-mask { fill: var(--pip-mask, #5A3A22); }
-    svg.pip .c-eye { fill: var(--pip-eye, #1A1210); }
-    svg.pip .c-glint { fill: var(--pip-eye-glint, #FFFFFF); }
-    svg.pip .c-nose { fill: var(--pip-nose, #3A2416); }
-    svg.pip .c-line { fill: var(--pip-line, #2B1B10); }
-    svg.pip .c-blush { fill: var(--pip-blush, #E9A48A); opacity: 0.85; }
-    svg.pip .c-lantern { fill: var(--pip-lantern, #F2A93B); }
-    svg.pip .c-glow { fill: var(--pip-lantern-glow, #FFE3A3); }
-    svg.pip .c-metal { fill: var(--pip-metal, #3B4A63); }
-    svg.pip .c-paper { fill: var(--pip-paper, #FFF8EA); }
-    svg.pip .c-info { fill: var(--pip-accent-info, #2F6BCB); }
-    svg.pip .c-muted { fill: var(--pip-accent-muted, #6B7890); }
-    svg.pip .c-shadow { fill: var(--pip-line, #2B1B10); opacity: 0.12; }
-    svg.pip .s-line { fill: none; stroke: var(--pip-line, #2B1B10); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    svg.pip .s-eye { fill: none; stroke: var(--pip-eye, #1A1210); stroke-width: 2.6; stroke-linecap: round; }
-    svg.pip .s-brow { fill: none; stroke: var(--pip-line, #2B1B10); stroke-width: 2.4; stroke-linecap: round; }
-    svg.pip .s-arm { fill: none; stroke: var(--pip-fur-shade, #A87443); stroke-width: 8; stroke-linecap: round; }
-    svg.pip .s-metal { fill: none; stroke: var(--pip-metal, #3B4A63); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    svg.pip .s-info { fill: none; stroke: var(--pip-accent-info, #2F6BCB); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-    svg.pip .s-muted { fill: none; stroke: var(--pip-accent-muted, #6B7890); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-    svg.pip .s-shade { fill: none; stroke: var(--pip-fur-shade, #A87443); stroke-width: 2; stroke-linecap: round; }
-    svg.pip .o-metal { stroke: var(--pip-metal, #3B4A63); stroke-width: 1.6; }
-    svg.pip .o-info { stroke: var(--pip-accent-info, #2F6BCB); stroke-width: 2.4; }
-    svg.pip .o-shade { stroke: var(--pip-fur-shade, #A87443); stroke-width: 1.6; }
+  <style><![CDATA[
+/* Pip — character themes. Use: <svg class="pip" data-skin="vanguard" data-mood="needs-permission">. */
+svg.pip .c-fur { fill: var(--pip-fur, #C8935A); }
+svg.pip .c-shade { fill: var(--pip-fur-shade, #A87443); }
+svg.pip .c-belly { fill: var(--pip-belly, #EED3AE); }
+svg.pip .c-mask { fill: var(--pip-mask, #5A3A22); }
+svg.pip .c-eye { fill: var(--pip-eye, #1A1210); }
+svg.pip .c-glint { fill: var(--pip-eye-glint, #FFFFFF); }
+svg.pip .c-nose { fill: var(--pip-nose, #3A2416); }
+svg.pip .c-line { fill: var(--pip-line, #2B1B10); }
+svg.pip .c-blush { fill: var(--pip-blush, #E9A48A); opacity: 0.85; }
+svg.pip .c-lantern { fill: var(--pip-lantern, #F2A93B); }
+svg.pip .c-glow { fill: var(--pip-lantern-glow, #FFE3A3); }
+svg.pip .c-metal { fill: var(--pip-metal, #3B4A63); }
+svg.pip .c-paper { fill: var(--pip-paper, #FFF8EA); }
+svg.pip .c-info { fill: var(--pip-accent-info, #2F6BCB); }
+svg.pip .c-muted { fill: var(--pip-accent-muted, #6B7890); }
+svg.pip .c-shadow { fill: var(--pip-line, #2B1B10); opacity: 0.12; }
+svg.pip .s-line { fill: none; stroke: var(--pip-line, #2B1B10); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+svg.pip .s-eye { fill: none; stroke: var(--pip-eye, #1A1210); stroke-width: 2.6; stroke-linecap: round; }
+svg.pip .s-brow { fill: none; stroke: var(--pip-line, #2B1B10); stroke-width: 2.4; stroke-linecap: round; }
+svg.pip .s-arm { fill: none; stroke: var(--pip-fur-shade, #A87443); stroke-width: 8; stroke-linecap: round; }
+svg.pip .s-metal { fill: none; stroke: var(--pip-metal, #3B4A63); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.pip .s-info { fill: none; stroke: var(--pip-accent-info, #2F6BCB); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+svg.pip .s-muted { fill: none; stroke: var(--pip-accent-muted, #6B7890); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+svg.pip .s-shade { fill: none; stroke: var(--pip-fur-shade, #A87443); stroke-width: 2; stroke-linecap: round; }
+svg.pip .o-metal { stroke: var(--pip-metal, #3B4A63); stroke-width: 1.6; }
+svg.pip .o-info { stroke: var(--pip-accent-info, #2F6BCB); stroke-width: 2.4; }
+svg.pip .o-shade { stroke: var(--pip-fur-shade, #A87443); stroke-width: 1.6; }
 
-    /* Layer switching: hide every variant, then show the ones listed for the mood. */
-    svg.pip [data-show] { display: none; }
-    svg.pip:not([data-mood]) [data-show~="idle"],
-    svg.pip[data-mood="idle"] [data-show~="idle"],
-    svg.pip[data-mood="working"] [data-show~="working"],
-    svg.pip[data-mood="needs-permission"] [data-show~="needs-permission"],
-    svg.pip[data-mood="asking"] [data-show~="asking"],
-    svg.pip[data-mood="plan-review"] [data-show~="plan-review"],
-    svg.pip[data-mood="done"] [data-show~="done"],
-    svg.pip[data-mood="denied"] [data-show~="denied"],
-    svg.pip[data-mood="timeout"] [data-show~="timeout"],
-    svg.pip[data-mood="error"] [data-show~="error"],
-    svg.pip[data-mood="offline"] [data-show~="offline"],
-    svg.pip[data-mood="no-sessions"] [data-show~="no-sessions"] { display: inline; }
+/* Theme costume colours */
+svg.pip .k-bronze { fill: #C99A45; } svg.pip .k-bronze-dk { fill: #94672A; } svg.pip .k-bronze-hi { fill: #EBC77A; }
+svg.pip .k-crest { fill: #B8322A; } svg.pip .k-cloak { fill: #9E2B25; } svg.pip .k-ink { fill: #1B2A42; }
+svg.pip .k-leather { fill: #7A4A28; } svg.pip .k-leather-dk { fill: #553119; } svg.pip .k-blade { fill: #B7C1CF; }
+svg.pip .k-khaki { fill: #B79E6B; } svg.pip .k-khaki-dk { fill: #8E7748; } svg.pip .k-band { fill: #5A3A22; }
+svg.pip .k-teal { fill: #2E7D74; } svg.pip .k-teal-dk { fill: #225E57; } svg.pip .k-satchel { fill: #8A6239; } svg.pip .k-satchel-dk { fill: #6B4A2B; }
+svg.pip .k-knit { fill: #3F5E9A; } svg.pip .k-knit-dk { fill: #2E4878; } svg.pip .k-pom { fill: #F4E9D8; } svg.pip .k-scarf { fill: #E07B39; }
+svg.pip .k-brass { fill: #C59A3E; } svg.pip .k-lens { fill: #6FB6C9; } svg.pip .k-steel { fill: #8A97AD; } svg.pip .k-belt { fill: #7A4E2D; } svg.pip .k-pouch { fill: #94613A; } svg.pip .k-red { fill: #C0392F; }
+svg.pip .k-smudge { fill: #5A3A22; opacity: 0.45; } svg.pip .k-shine { fill: #FFFFFF; opacity: 0.85; }
+svg.pip .ks-buckle { fill: none; stroke: #C59A3E; stroke-width: 2; }
+svg.pip .ks-bronze-dk { fill: none; stroke: #94672A; stroke-linecap: round; stroke-linejoin: round; }
+svg.pip .ks-bronze-hi { fill: none; stroke: #EBC77A; stroke-linecap: round; }
+svg.pip .ks-crest-dk { fill: none; stroke: #7E1F1A; stroke-width: 1.5; stroke-linecap: round; }
+svg.pip .ks-cloak-dk { fill: none; stroke: #6E1B17; stroke-width: 2; stroke-linecap: round; }
+svg.pip .ks-wood { fill: none; stroke: #8A5A30; stroke-width: 3.6; stroke-linecap: round; }
+svg.pip .ks-blade-dk { fill: none; stroke: #7E8BA0; stroke-width: 1.2; stroke-linecap: round; }
+svg.pip .ks-lantern { fill: none; stroke: var(--pip-lantern, #F2A93B); stroke-width: 1.6; stroke-linecap: round; }
+svg.pip .ks-strap { fill: none; stroke: #6B4A2B; stroke-width: 4; stroke-linecap: round; }
+svg.pip .ks-khaki-dk { fill: none; stroke: #8E7748; stroke-width: 1.8; stroke-linecap: round; }
+svg.pip .ks-knit-rib { fill: none; stroke: #4A6BA8; stroke-width: 1.4; }
+svg.pip .ks-scarf-stripe { fill: none; stroke: #FDF1DC; stroke-width: 2.4; }
+svg.pip .ks-goggle-strap { fill: none; stroke: #3B2A1E; stroke-width: 3.2; stroke-linecap: round; }
+svg.pip .ks-brass { fill: none; stroke: #C59A3E; stroke-width: 2.2; stroke-linecap: round; }
+svg.pip .ks-steel { fill: none; stroke: #8A97AD; stroke-width: 4; stroke-linecap: round; }
+svg.pip .ks-helm-edge { stroke: #94672A; stroke-width: 1.4; stroke-linejoin: round; }
 
-    /* Static poses (frame 0 is always the meaningful pose). */
-    svg.pip .pip-head, svg.pip .pip-head-motion, svg.pip .pip-eye, svg.pip .pip-glow,
-    svg.pip .pip-bubble, svg.pip .pip-sparkle, svg.pip .pip-hourglass, svg.pip .pip-sweat,
-    svg.pip .pip-z, svg.pip .pip-breath, svg.pip .pip-dot, svg.pip .pip-pupils {
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    svg.pip .pip-head, svg.pip .pip-head-motion { transform-origin: 50% 90%; }
-    svg.pip .pip-breath { transform-origin: 50% 100%; }
-    svg.pip[data-mood="working"] .pip-head { transform: rotate(5deg); }
-    svg.pip[data-mood="needs-permission"] .pip-head { transform: translateY(-2px); }
-    svg.pip[data-mood="asking"] .pip-head { transform: rotate(-10deg); }
-    svg.pip[data-mood="plan-review"] .pip-head { transform: rotate(4deg) translateY(1px); }
-    svg.pip[data-mood="timeout"] .pip-head { transform: rotate(-6deg); }
-    svg.pip[data-mood="error"] .pip-head,
-    svg.pip[data-mood="offline"] .pip-head { transform: translateY(1.5px); }
+/* Fur palettes per theme */
+svg.pip[data-skin="frost"] {
+  --pip-fur: #DCD6CD; --pip-fur-shade: #B3ABA0; --pip-belly: #F7F4EF; --pip-mask: #56637A;
+  --pip-line: #222B38; --pip-nose: #363F4E; --pip-eye: #141A24; --pip-blush: #E7B3B0;
+}
 
-    /* Gentle motion. Only when the user has not asked for reduced motion. */
-    @media (prefers-reduced-motion: no-preference) {
-      svg.pip:not([data-mood]) .pip-eye,
-      svg.pip[data-mood="idle"] .pip-eye { animation: pip-blink 5.2s ease-in-out infinite; }
-      svg.pip[data-mood="working"] .pip-head-motion { animation: pip-turn 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
-      svg.pip[data-mood="working"] .pip-dot { animation: pip-dot 1.8s ease-in-out infinite; }
-      svg.pip[data-mood="working"] .pip-dot:nth-of-type(2) { animation-delay: 0.3s; }
-      svg.pip[data-mood="working"] .pip-dot:nth-of-type(3) { animation-delay: 0.6s; }
-      svg.pip[data-mood="needs-permission"] .pip-glow { animation: pip-pulse 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-      svg.pip[data-mood="asking"] .pip-bubble { animation: pip-float 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
-      svg.pip[data-mood="plan-review"] .pip-pupils { animation: pip-read 4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
-      svg.pip[data-mood="done"] .pip-sparkle { animation: pip-twinkle 2.6s ease-in-out infinite; }
-      svg.pip[data-mood="done"] .pip-sparkle:nth-of-type(2) { animation-delay: 0.9s; }
-      svg.pip[data-mood="done"] .pip-sparkle:nth-of-type(3) { animation-delay: 1.7s; }
-      svg.pip[data-mood="timeout"] .pip-hourglass { animation: pip-sway 4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
-      svg.pip[data-mood="error"] .pip-sweat { animation: pip-drip 3.2s ease-in-out infinite; }
-      svg.pip[data-mood="no-sessions"] .pip-breath { animation: pip-breathe 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-      svg.pip[data-mood="no-sessions"] .pip-z { animation: pip-drift 4.8s ease-in-out infinite; }
-      svg.pip[data-mood="no-sessions"] .pip-z:nth-of-type(2) { animation-delay: 1.2s; }
-    }
-    @keyframes pip-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } }
-    @keyframes pip-turn { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
-    @keyframes pip-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    @keyframes pip-pulse { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.85; transform: scale(1.12); } }
-    @keyframes pip-float { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
-    @keyframes pip-read { from { transform: translateX(-1.4px); } to { transform: translateX(1.4px); } }
-    @keyframes pip-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.78); } }
-    @keyframes pip-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
-    @keyframes pip-drip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
-    @keyframes pip-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
-    @keyframes pip-drift { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.5; transform: translateY(-2px); } }
-  </style>
+/* State layers */
+svg.pip [data-show] { display: none; }
+svg.pip:not([data-mood]) [data-show~="idle"],
+svg.pip[data-mood="idle"] [data-show~="idle"],
+svg.pip[data-mood="working"] [data-show~="working"],
+svg.pip[data-mood="needs-permission"] [data-show~="needs-permission"],
+svg.pip[data-mood="asking"] [data-show~="asking"],
+svg.pip[data-mood="plan-review"] [data-show~="plan-review"],
+svg.pip[data-mood="done"] [data-show~="done"],
+svg.pip[data-mood="denied"] [data-show~="denied"],
+svg.pip[data-mood="timeout"] [data-show~="timeout"],
+svg.pip[data-mood="error"] [data-show~="error"],
+svg.pip[data-mood="offline"] [data-show~="offline"],
+svg.pip[data-mood="no-sessions"] [data-show~="no-sessions"] { display: inline; }
 
-  <!-- Ground shadow (all moods) -->
+/* Theme layers */
+svg.pip [data-skin-show] { display: none; }
+svg.pip[data-skin="scout"] [data-skin-show~="scout"],
+svg.pip[data-skin="nightowl"] [data-skin-show~="nightowl"],
+svg.pip[data-skin="tinkerer"] [data-skin-show~="tinkerer"],
+svg.pip[data-skin="vanguard"] [data-skin-show~="vanguard"] { display: inline; }
+svg.pip[data-skin="vanguard"] .pip-ears { display: none !important; }
+
+/* Static poses */
+svg.pip .pip-eye, svg.pip .pip-glow, svg.pip .pip-bubble, svg.pip .pip-sparkle, svg.pip .pip-hourglass,
+svg.pip .pip-sweat, svg.pip .pip-z, svg.pip .pip-breath, svg.pip .pip-dot, svg.pip .pip-pupils {
+  transform-box: fill-box; transform-origin: center;
+}
+svg.pip .pip-head, svg.pip .pip-head-motion { transform-box: view-box; transform-origin: 80px 79px; }
+svg.pip .pip-breath { transform-origin: 50% 100%; }
+svg.pip[data-mood="working"] .pip-head { transform: rotate(5deg); }
+svg.pip[data-mood="needs-permission"] .pip-head { transform: translateY(-2px); }
+svg.pip[data-mood="asking"] .pip-head { transform: rotate(-10deg); }
+svg.pip[data-mood="plan-review"] .pip-head { transform: rotate(4deg) translateY(1px); }
+svg.pip[data-mood="timeout"] .pip-head { transform: rotate(-6deg); }
+svg.pip[data-mood="error"] .pip-head,
+svg.pip[data-mood="offline"] .pip-head { transform: translateY(1.5px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  svg.pip:not([data-mood]) .pip-eye,
+  svg.pip[data-mood="idle"] .pip-eye { animation: pip-blink 5.2s ease-in-out infinite; }
+  svg.pip[data-mood="working"] .pip-head-motion { animation: pip-turn 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+  svg.pip[data-mood="working"] .pip-dot { animation: pip-dot 1.8s ease-in-out infinite; }
+  svg.pip[data-mood="working"] .pip-dot:nth-of-type(2) { animation-delay: 0.3s; }
+  svg.pip[data-mood="working"] .pip-dot:nth-of-type(3) { animation-delay: 0.6s; }
+  svg.pip[data-mood="needs-permission"] .pip-glow { animation: pip-pulse 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  svg.pip[data-mood="asking"] .pip-bubble { animation: pip-float 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+  svg.pip[data-mood="plan-review"] .pip-pupils { animation: pip-read 4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+  svg.pip[data-mood="done"] .pip-sparkle { animation: pip-twinkle 2.6s ease-in-out infinite; }
+  svg.pip[data-mood="done"] .pip-sparkle:nth-of-type(2) { animation-delay: 0.9s; }
+  svg.pip[data-mood="done"] .pip-sparkle:nth-of-type(3) { animation-delay: 1.7s; }
+  svg.pip[data-mood="timeout"] .pip-hourglass { animation: pip-sway 4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+  svg.pip[data-mood="error"] .pip-sweat { animation: pip-drip 3.2s ease-in-out infinite; }
+  svg.pip[data-mood="no-sessions"] .pip-breath { animation: pip-breathe 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  svg.pip[data-mood="no-sessions"] .pip-z { animation: pip-drift 4.8s ease-in-out infinite; }
+  svg.pip[data-mood="no-sessions"] .pip-z:nth-of-type(2) { animation-delay: 1.2s; }
+}
+/* Only the most urgent Pip on screen loops. */
+svg.pip.still * { animation: none !important; }
+@keyframes pip-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } }
+@keyframes pip-turn { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes pip-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes pip-pulse { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.85; transform: scale(1.12); } }
+@keyframes pip-float { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+@keyframes pip-read { from { transform: translateX(-1.4px); } to { transform: translateX(1.4px); } }
+@keyframes pip-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.78); } }
+@keyframes pip-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes pip-drip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
+@keyframes pip-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
+@keyframes pip-drift { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.5; transform: translateY(-2px); } }
+  ]]></style>
   <ellipse class="c-shadow" cx="84" cy="149" rx="48" ry="5"/>
-
-  <!-- ===== Upright sentry pose (every mood except no-sessions) ===== -->
   <g class="pip-upright" data-show="idle working needs-permission asking plan-review done denied timeout error offline">
+    <!-- THEME: behind the body -->
+    <g class="pip-skin-back" data-skin-show="vanguard">
+      <path class="k-cloak" d="M63 82 C50 98 42 124 43 146 L117 146 C118 124 110 98 97 82 Z"/>
+      <path class="ks-cloak-dk" d="M50 112 Q48 128 50 144 M110 112 Q112 128 110 144"/>
+      <g class="pip-spear" data-show="idle plan-review timeout error offline">
+        <path class="ks-wood" d="M124 151 L124 28"/>
+        <rect class="k-bronze-dk" x="121.6" y="146" width="4.8" height="7" rx="1.2"/>
+        <rect class="k-bronze" x="121.4" y="24" width="5.2" height="6" rx="1"/>
+        <path class="k-blade" d="M124 3 C129 11 129.5 18 124 26 C118.5 18 119 11 124 3 Z"/>
+        <path class="ks-blade-dk" d="M124 6.5 V23"/>
+      </g>
+    </g>
     <g class="pip-tail">
       <path class="c-shade" d="M94 132 C110 152 134 150 140 122 C141 118 137 117 136 121 C130 140 112 142 100 128 Z"/>
       <path class="c-mask" d="M140 122 C141 116 136 115 135.6 121.5 C135.4 125 139.4 125.5 140 122 Z"/>
     </g>
-
     <g class="pip-body">
       <path class="c-fur" d="M80 70 C96 70 104 92 105 116 C106 136 97 147 80 147 C63 147 54 136 55 116 C56 92 64 70 80 70 Z"/>
       <ellipse class="c-belly" cx="80" cy="119" rx="15" ry="25"/>
       <ellipse class="c-shade" cx="68.5" cy="147" rx="10" ry="4.5"/>
       <ellipse class="c-shade" cx="91.5" cy="147" rx="10" ry="4.5"/>
     </g>
-
-    <!-- Paws / arms -->
+    <!-- THEME: on the body -->
+    <g class="pip-skin-torso">
+      <g data-skin-show="scout">
+        <path class="ks-strap" d="M66 82 L99 125"/>
+        <rect class="k-satchel" x="92" y="120" width="17" height="14" rx="3"/>
+        <path class="k-satchel-dk" d="M92 123 H109 V126.5 Q100.5 130 92 126.5 Z"/>
+        <circle class="k-bronze-hi" cx="100.5" cy="127.5" r="1.4"/>
+      </g>
+      <g data-skin-show="nightowl">
+        <path class="k-scarf" d="M59 84 L68 86 L64.5 113 L55.5 111 Z"/>
+        <path class="ks-scarf-stripe" d="M57.8 99 L66.3 100.6"/>
+      </g>
+      <g data-skin-show="tinkerer">
+        <path class="k-belt" d="M55.6 116 Q80 122 104.4 116 L104.8 124 Q80 130 55.3 124 Z"/>
+        <rect x="76" y="118.5" width="8" height="8" rx="1.5" fill="none" stroke="#C59A3E" stroke-width="2"/>
+        <rect class="k-red" x="89.5" y="114" width="3.6" height="9" rx="1"/>
+        <rect class="k-steel" x="94.5" y="116" width="2.4" height="7" rx="0.8"/>
+        <rect class="k-pouch" x="86" y="122" width="13" height="12" rx="2.5"/>
+        <path class="k-belt" d="M86 124 H99 V126.5 Q92.5 129 86 126.5 Z"/>
+        <path class="ks-steel" d="M63.5 115 L60.5 134"/>
+        <path class="k-steel" d="M-2.6 -5.8 A6.2 6.2 0 1 0 2.6 -5.8 L2.6 -1.4 L-2.6 -1.4 Z" transform="translate(64.3 110.5) rotate(9)"/>
+      </g>
+      <g data-skin-show="vanguard">
+        <rect class="k-leather" x="58.5" y="119" width="6.6" height="17" rx="2"/>
+        <rect class="k-leather-dk" x="65.8" y="119" width="6.6" height="18" rx="2"/>
+        <rect class="k-leather" x="73.1" y="119" width="6.6" height="18.5" rx="2"/>
+        <rect class="k-leather-dk" x="80.4" y="119" width="6.6" height="18.5" rx="2"/>
+        <rect class="k-leather" x="87.7" y="119" width="6.6" height="18" rx="2"/>
+        <rect class="k-leather-dk" x="95" y="119" width="6.6" height="17" rx="2"/>
+        <path class="k-bronze" d="M64 81 C71 77.5 89 77.5 96 81 C101.5 92 104 106 104 120 C95 124.5 65 124.5 56 120 C56 106 58.5 92 64 81 Z"/>
+        <path class="ks-bronze-dk" stroke-width="1.8" d="M67 95 Q73.5 100.5 80 95.5 Q86.5 100.5 93 95"/>
+        <path class="ks-bronze-dk" stroke-width="1.5" d="M80 99 V115 M74 106 Q80 108 86 106 M74.5 112.5 Q80 114.5 85.5 112.5"/>
+        <path class="ks-bronze-hi" stroke-width="2" d="M88 87 Q93 85 96 88"/>
+        <path class="k-leather-dk" d="M56 118.5 Q80 125 104 118.5 L104 123.5 Q80 130 56 123.5 Z"/>
+        <rect class="k-bronze-hi" x="76.5" y="121.5" width="7" height="5.5" rx="1"/>
+        <ellipse class="k-bronze-dk" cx="62" cy="86" rx="8" ry="6" transform="rotate(-25 62 86)"/>
+        <ellipse class="k-bronze-dk" cx="98" cy="86" rx="8" ry="6" transform="rotate(25 98 86)"/>
+        <g class="pip-shield" data-show="idle working needs-permission asking done denied error">
+          <circle class="k-bronze-dk" cx="46" cy="116" r="23"/>
+          <circle class="k-bronze" cx="46" cy="116" r="20.5"/>
+          <circle class="k-ink" cx="46" cy="116" r="17"/>
+          <path class="ks-bronze-hi" stroke-width="1.8" d="M31 102 Q37 96.5 46 95.5"/>
+          <circle class="k-bronze-hi" cx="59.3" cy="129.3" r="1.1"/><circle class="k-bronze-hi" cx="46" cy="134.8" r="1.1"/><circle class="k-bronze-hi" cx="32.7" cy="129.3" r="1.1"/><circle class="k-bronze-hi" cx="27.2" cy="116" r="1.1"/>
+          <circle class="c-lantern" cx="46" cy="116.5" r="10" opacity="0.18"/>
+          <path class="ks-lantern" d="M42 107 Q46 101.5 50 107"/>
+          <rect class="c-lantern" x="40.5" y="106.5" width="11" height="3" rx="1.2"/>
+          <rect class="c-lantern" x="41.5" y="109.5" width="9" height="11" rx="2.2"/>
+          <path class="k-ink" d="M46 111.5 Q49 115 46 118.5 Q43 115 46 111.5 Z"/>
+          <rect class="c-lantern" x="40.5" y="120.5" width="11" height="2.6" rx="1"/>
+        </g>
+      </g>
+    </g>
+    <!-- THEME: at the neck (under the chin) -->
+    <g class="pip-skin-neck">
+      <g data-skin-show="scout">
+        <path class="k-teal" d="M66 79 Q80 88 94 79 L82 99 Q80 101.5 78 99 Z"/>
+        <circle class="k-teal-dk" cx="80" cy="85" r="3.6"/>
+      </g>
+      <g data-skin-show="nightowl">
+        <path class="k-scarf" d="M60 77 Q80 91 100 77 L101 85.5 Q80 100 59 85.5 Z"/>
+        <path class="ks-scarf-stripe" d="M68.5 81.5 L67.8 90.5 M80 84.5 V93.5 M91.5 81.5 L92.2 90.5"/>
+      </g>
+    </g>
     <g class="pip-paws pip-paws-held" data-show="idle working asking timeout error offline">
       <path class="s-arm" d="M63 86 L71 97"/>
       <path class="s-arm" d="M97 86 L89 97"/>
       <ellipse class="c-shade" cx="72" cy="99" rx="5.5" ry="4.5"/>
       <ellipse class="c-shade" cx="88" cy="99" rx="5.5" ry="4.5"/>
     </g>
-
     <g class="pip-paws pip-paws-lantern" data-show="needs-permission">
       <path class="s-arm" d="M63 86 L71 97"/>
       <ellipse class="c-shade" cx="72" cy="99" rx="5.5" ry="4.5"/>
@@ -145,14 +251,12 @@
       <path class="s-arm" d="M97 88 L125 53"/>
       <circle class="c-shade" cx="126" cy="51.5" r="5.5"/>
     </g>
-
     <g class="pip-paws pip-paws-cheer" data-show="done">
       <path class="s-arm" d="M63 86 L49 66"/>
       <path class="s-arm" d="M97 86 L111 66"/>
       <circle class="c-shade" cx="48" cy="63.5" r="5.5"/>
       <circle class="c-shade" cx="112" cy="63.5" r="5.5"/>
     </g>
-
     <g class="pip-paws pip-paws-stop" data-show="denied">
       <path class="s-arm" d="M63 86 L71 97"/>
       <ellipse class="c-shade" cx="72" cy="99" rx="5.5" ry="4.5"/>
@@ -164,7 +268,6 @@
       <circle class="c-belly o-shade" cx="120" cy="59" r="10"/>
       <ellipse class="c-nose" cx="120" cy="61" rx="4.2" ry="3.2"/>
     </g>
-
     <g class="pip-paws pip-paws-scroll" data-show="plan-review">
       <path class="s-arm" d="M63 86 L59 99"/>
       <path class="s-arm" d="M97 86 L101 99"/>
@@ -175,8 +278,6 @@
       <circle class="c-shade" cx="58" cy="103" r="5"/>
       <circle class="c-shade" cx="102" cy="103" r="5"/>
     </g>
-
-    <!-- Head: .pip-head holds the static pose, .pip-head-motion the animation -->
     <g class="pip-head">
       <g class="pip-head-motion">
         <g class="pip-ears pip-ears-rest" data-show="idle working asking plan-review done denied timeout">
@@ -197,19 +298,16 @@
           <ellipse class="c-shade" cx="106" cy="55" rx="8.5" ry="4.5" transform="rotate(-32 106 55)"/>
           <ellipse class="c-mask" cx="105" cy="55" rx="4" ry="2" transform="rotate(-32 105 55)"/>
         </g>
-
         <path class="c-fur" d="M80 28 C100 28 106 42 104 56 C102 70 90 84 80 85 C70 84 58 70 56 56 C54 42 60 28 80 28 Z"/>
         <path class="c-shade" d="M70 31.5 C76 29.5 84 29.5 90 31.5 C86 34 74 34 70 31.5 Z"/>
         <ellipse class="c-belly" cx="80" cy="70" rx="12" ry="13"/>
         <ellipse class="c-mask" cx="68" cy="54.5" rx="8.5" ry="7" transform="rotate(-28 68 54.5)"/>
         <ellipse class="c-mask" cx="92" cy="54.5" rx="8.5" ry="7" transform="rotate(28 92 54.5)"/>
-
         <g class="pip-blush" data-show="done timeout">
           <ellipse class="c-blush" cx="60.5" cy="66" rx="5" ry="3"/>
           <ellipse class="c-blush" cx="99.5" cy="66" rx="5" ry="3"/>
         </g>
-
-        <!-- Eyes -->
+        <ellipse data-skin-show="tinkerer" cx="99" cy="65" rx="3.2" ry="1.7" fill="#5A3A22" opacity="0.45"/>
         <g class="pip-eyes pip-eyes-open" data-show="idle asking">
           <g class="pip-eye"><circle class="c-eye" cx="68" cy="54" r="3.9"/><circle class="c-glint" cx="69.4" cy="52.5" r="1.3"/></g>
           <g class="pip-eye"><circle class="c-eye" cx="92" cy="54" r="3.9"/><circle class="c-glint" cx="93.4" cy="52.5" r="1.3"/></g>
@@ -247,8 +345,42 @@
           <circle class="c-eye" cx="68" cy="54.5" r="3.6"/><circle class="c-glint" cx="68.9" cy="52.9" r="1.3"/>
           <circle class="c-eye" cx="92" cy="54.5" r="3.6"/><circle class="c-glint" cx="91.1" cy="52.9" r="1.3"/>
         </g>
-
-        <!-- Brows -->
+        <!-- THEME: headwear (drawn under the brows so expressions stay readable) -->
+        <g class="pip-skin-hat">
+          <g data-skin-show="scout">
+            <ellipse class="k-khaki-dk" cx="80" cy="34" rx="31" ry="6.5"/>
+            <path class="k-khaki" d="M63 34 C62 21 68 15 80 15 C92 15 98 21 97 34 Z"/>
+            <path class="k-band" d="M63.4 28.5 C72 30.5 88 30.5 96.6 28.5 L97 34 C88 36 72 36 63 34 Z"/>
+            <path class="ks-khaki-dk" d="M73 18.5 Q80 22.5 87 18.5"/>
+          </g>
+          <g data-skin-show="nightowl" transform="translate(0 -3)">
+            <path class="k-knit" d="M57 44 C55 21 105 21 103 44 Z"/>
+            <path class="k-knit-dk" d="M56 40 C68 36 92 36 104 40 L104.5 47.5 C92 43.5 68 43.5 55.5 47.5 Z"/>
+            <path class="ks-knit-rib" d="M62 41 V45.6 M68 39.6 V44.2 M74 38.9 V43.4 M80 38.7 V43.1 M86 38.9 V43.4 M92 39.6 V44.2 M98 41 V45.6"/>
+            <circle class="k-pom" cx="80" cy="20" r="7"/>
+          </g>
+          <g data-skin-show="tinkerer">
+            <path class="ks-goggle-strap" d="M56.5 40 C66 33.5 94 33.5 103.5 40"/>
+            <circle class="k-brass" cx="70" cy="34" r="6.4"/>
+            <circle class="k-lens" cx="70" cy="34" r="4.4"/>
+            <circle cx="68.5" cy="32.5" r="1.3" fill="#FFFFFF" opacity="0.85"/>
+            <circle class="k-brass" cx="90" cy="34" r="6.4"/>
+            <circle class="k-lens" cx="90" cy="34" r="4.4"/>
+            <circle cx="88.5" cy="32.5" r="1.3" fill="#FFFFFF" opacity="0.85"/>
+            <path class="ks-brass" d="M76.4 34 Q80 31.6 83.6 34"/>
+          </g>
+          <g data-skin-show="vanguard">
+            <path class="k-crest" d="M50 27 C53 4 107 4 110 27 C101 19.5 59 19.5 50 27 Z"/>
+            <path class="ks-crest-dk" d="M58 22 Q60 13 67 9.5 M66 19.5 Q68 11 74 8 M80 18.5 V7 M94 19.5 Q92 11 86 8 M102 22 Q100 13 93 9.5"/>
+            <rect class="k-bronze-dk" x="76" y="19" width="8" height="7" rx="1.5"/>
+            <path class="k-bronze" d="M54.5 46 C52.5 31 62 23.5 80 23.5 C98 23.5 107.5 31 105.5 46 C99 39.5 90 36.5 80 36.5 C70 36.5 61 39.5 54.5 46 Z"/>
+            <path class="ks-bronze-dk" stroke-width="3.4" d="M55 45.5 C61 38.5 70 35.5 80 35.5 C90 35.5 99 38.5 105 45.5"/>
+            <path class="ks-bronze-hi" stroke-width="2.2" d="M64 32 Q71 26.5 79 26"/>
+            <path class="k-bronze" stroke="#94672A" stroke-width="1.4" stroke-linejoin="round" d="M54.8 44 C53 54 55 64.5 61.5 70.5 C64.5 66 64.6 57.5 62.2 49.5 C60 46.5 57 45 54.8 44 Z"/>
+            <path class="k-bronze" stroke="#94672A" stroke-width="1.4" stroke-linejoin="round" d="M105.2 44 C107 54 105 64.5 98.5 70.5 C95.5 66 95.4 57.5 97.8 49.5 C100 46.5 103 45 105.2 44 Z"/>
+            <circle class="k-bronze-hi" cx="58.6" cy="55" r="1.2"/><circle class="k-bronze-hi" cx="101.4" cy="55" r="1.2"/>
+          </g>
+        </g>
         <g class="pip-brows">
           <path class="s-brow pip-brows-relaxed" data-show="idle plan-review" d="M62 45 Q67 42.5 72.5 44.5 M98 45 Q93 42.5 87.5 44.5"/>
           <path class="s-brow pip-brows-focused" data-show="working" d="M62 43.5 L73 46 M98 43.5 L87 46"/>
@@ -259,11 +391,7 @@
           <path class="s-brow pip-brows-sheepish" data-show="timeout" d="M62 45 Q67 44 73 41.5 M98 45 Q93 44 87 41.5"/>
           <path class="s-brow pip-brows-worried" data-show="error offline" d="M62 45.5 Q67 44.5 73 40 M98 45.5 Q93 44.5 87 40"/>
         </g>
-
-        <!-- Nose -->
         <path class="c-nose pip-nose" d="M75.5 66 Q80 63.5 84.5 66 Q83 70.5 80 71 Q77 70.5 75.5 66 Z"/>
-
-        <!-- Mouths -->
         <g class="pip-mouth">
           <path class="s-line pip-mouth-calm" data-show="idle" d="M80 71 V75 M75 75.5 Q77.5 78.5 80 75.5 Q82.5 78.5 85 75.5"/>
           <path class="s-line pip-mouth-focus" data-show="working" d="M80 71 V75 M77 77 H83"/>
@@ -274,8 +402,6 @@
           <path class="s-line pip-mouth-sheepish" data-show="timeout" d="M80 71 V74.5 M76 77.5 Q80 79.5 85 75.5"/>
           <path class="s-line pip-mouth-wobble" data-show="error offline" d="M74.5 78 Q77.25 75.5 80 78 Q82.75 80.5 85.5 78"/>
         </g>
-
-        <!-- Reading glasses (plan-review) -->
         <g class="pip-glasses" data-show="plan-review">
           <circle class="c-glint" cx="68" cy="55" r="8.4" opacity="0.18"/>
           <circle class="c-glint" cx="92" cy="55" r="8.4" opacity="0.18"/>
@@ -286,34 +412,61 @@
       </g>
     </g>
   </g>
-
-  <!-- ===== Curled sleeping pose (no-sessions) ===== -->
   <g class="pip-curled" data-show="no-sessions">
     <g class="pip-breath">
       <path class="c-shade" d="M118 134 C130 146 104 154 76 150 C62 148 56 144 58 140 C70 146 100 148 112 138 Z"/>
       <ellipse class="c-fur" cx="90" cy="128" rx="36" ry="20"/>
       <path class="s-shade" d="M80 110.5 Q84 114 82 118 M92 109 Q96 112.5 94 117 M104 111 Q108 114.5 106 118.5"/>
+      <!-- THEME: blanket -->
+      <g data-skin-show="vanguard">
+        <path class="k-cloak" d="M60 119 C68 102 112 101 126.5 125 C118 133 76 136 60 119 Z"/>
+        <path class="ks-cloak-dk" d="M82 108 Q86 118 82 129 M102 107 Q106 117 103 129"/>
+      </g>
+      <g data-skin-show="nightowl">
+        <path class="k-scarf" d="M62 117 C70 104 106 102 118 114 C112 121 76 125 62 117 Z"/>
+        <path class="ks-scarf-stripe" d="M80 107 L81 120 M99 105.5 L99.5 118.5"/>
+      </g>
       <ellipse class="c-belly" cx="88" cy="138" rx="22" ry="7"/>
       <path class="c-mask" d="M60 141.5 C56 142 55 139.5 58 139 C60 139 61.5 140.5 60 141.5 Z"/>
       <ellipse class="c-shade" cx="66" cy="142" rx="7" ry="3.5"/>
-      <circle class="c-shade" cx="66" cy="112" r="6"/>
-      <circle class="c-mask" cx="66.5" cy="112.5" r="3"/>
+      <g class="pip-curled-ear"><circle class="c-shade" cx="66" cy="112" r="6"/><circle class="c-mask" cx="66.5" cy="112.5" r="3"/></g>
       <ellipse class="c-fur" cx="56" cy="124" rx="18" ry="14.5"/>
       <ellipse class="c-belly" cx="43" cy="130" rx="10" ry="7"/>
       <circle class="c-nose" cx="34.5" cy="130.5" r="2.8"/>
       <ellipse class="c-mask" cx="50" cy="122" rx="6.5" ry="5" transform="rotate(-15 50 122)"/>
       <path class="s-eye" d="M46 122 Q50 125.5 54 122"/>
+      <!-- THEME: curled headwear -->
+      <g data-skin-show="scout" transform="rotate(-14 58 110)">
+        <ellipse class="k-khaki-dk" cx="58" cy="111" rx="19" ry="4.2"/>
+        <path class="k-khaki" d="M47 111 C46 102 50 98 58 98 C66 98 70 102 69 111 Z"/>
+        <path class="k-band" d="M47.3 107.5 C53 108.8 63 108.8 68.7 107.5 L69 111 C63 112.3 53 112.3 47 111 Z"/>
+      </g>
+      <g data-skin-show="nightowl" transform="rotate(-14 58 112)">
+        <path class="k-knit" d="M43 114 C42 98 74 98 73 114 Z"/>
+        <path class="k-knit-dk" d="M42.5 111 C50 108.5 66 108.5 73.5 111 L73.7 116 C66 113.5 50 113.5 42.3 116 Z"/>
+        <circle class="k-pom" cx="58" cy="99" r="5"/>
+      </g>
+      <g data-skin-show="tinkerer">
+        <path class="ks-goggle-strap" stroke-width="2.6" d="M40 117 C46 109.5 62 108 72 113"/>
+        <circle class="k-brass" cx="50" cy="111.5" r="4.8"/><circle class="k-lens" cx="50" cy="111.5" r="3.2"/>
+        <circle class="k-brass" cx="60.5" cy="109.8" r="4.8"/><circle class="k-lens" cx="60.5" cy="109.8" r="3.2"/>
+      </g>
+      <g data-skin-show="vanguard" transform="translate(139 146) scale(0.42) translate(-80 -70)">
+        <ellipse class="k-leather-dk" cx="80" cy="52" rx="22" ry="17"/>
+        <path class="k-crest" d="M50 27 C53 4 107 4 110 27 C101 19.5 59 19.5 50 27 Z"/>
+        <rect class="k-bronze-dk" x="76" y="19" width="8" height="7" rx="1.5"/>
+        <path class="k-bronze" d="M54.5 46 C52.5 31 62 23.5 80 23.5 C98 23.5 107.5 31 105.5 46 C99 39.5 90 36.5 80 36.5 C70 36.5 61 39.5 54.5 46 Z"/>
+        <path class="k-bronze" stroke="#94672A" stroke-width="2" d="M54.8 44 C53 54 55 64.5 61.5 70.5 C64.5 66 64.6 57.5 62.2 49.5 C60 46.5 57 45 54.8 44 Z"/>
+        <path class="k-bronze" stroke="#94672A" stroke-width="2" d="M105.2 44 C107 54 105 64.5 98.5 70.5 C95.5 66 95.4 57.5 97.8 49.5 C100 46.5 103 45 105.2 44 Z"/>
+      </g>
     </g>
   </g>
-
-  <!-- ===== Accessories ===== -->
   <g class="pip-acc pip-dots" data-show="working">
     <rect class="c-paper o-info" x="110" y="24" width="34" height="17" rx="8.5"/>
     <circle class="c-info pip-dot" cx="119" cy="32.5" r="2.6"/>
     <circle class="c-info pip-dot" cx="127" cy="32.5" r="2.6"/>
     <circle class="c-info pip-dot" cx="135" cy="32.5" r="2.6"/>
   </g>
-
   <g class="pip-acc pip-bubble" data-show="asking">
     <circle class="c-paper o-info" cx="103" cy="53" r="2"/>
     <circle class="c-paper o-info" cx="109" cy="45" r="3.2"/>
@@ -321,13 +474,11 @@
     <path class="s-info" d="M119.5 22.5 Q119.5 16.5 125 16.5 Q130.5 16.5 130.5 22 Q130.5 25.5 126.5 27 Q125 27.7 125 30.5" stroke-width="3"/>
     <circle class="c-info" cx="125" cy="35.5" r="2"/>
   </g>
-
   <g class="pip-acc pip-sparkles" data-show="done">
     <path class="c-lantern pip-sparkle" d="M131 28 Q131 38 141 38 Q131 38 131 48 Q131 38 121 38 Q131 38 131 28 Z"/>
     <path class="c-lantern pip-sparkle" d="M30 36 Q30 43 37 43 Q30 43 30 50 Q30 43 23 43 Q30 43 30 36 Z"/>
     <path class="c-lantern pip-sparkle" d="M138 62 Q138 66.5 142.5 66.5 Q138 66.5 138 71 Q138 66.5 133.5 66.5 Q138 66.5 138 62 Z"/>
   </g>
-
   <g class="pip-acc pip-hourglass" data-show="timeout">
     <path class="c-paper o-metal" d="M27 112 L41 112 Q41 120 35.6 126 Q41 132 41 140 L27 140 Q27 132 32.4 126 Q27 120 27 112 Z"/>
     <path class="c-lantern" d="M31 117.5 L37 117.5 Q36 121.5 34 123 Q32 121.5 31 117.5 Z"/>
@@ -335,11 +486,9 @@
     <rect class="c-metal" x="24" y="108.5" width="20" height="4" rx="1.6"/>
     <rect class="c-metal" x="24" y="139.5" width="20" height="4" rx="1.6"/>
   </g>
-
   <g class="pip-acc pip-sweat" data-show="error">
     <path class="c-info" d="M111 30 Q116.5 38 114 41.8 Q111 44.5 108 41.8 Q105.5 38 111 30 Z"/>
   </g>
-
   <g class="pip-acc pip-cable" data-show="offline">
     <path class="s-metal" d="M4 146 C14 146 16 134 25 134" stroke-width="2.6"/>
     <rect class="c-metal" x="24" y="127.5" width="11" height="13" rx="2.5"/>
@@ -350,7 +499,6 @@
     <rect class="c-metal" x="48.5" y="135.8" width="3" height="2" rx="0.8"/>
     <path class="s-muted" d="M43.5 119.5 V123 M38.8 120.8 L40.6 123.6 M48.2 120.8 L46.4 123.6" stroke-width="1.8"/>
   </g>
-
   <g class="pip-acc pip-zz" data-show="no-sessions">
     <path class="s-muted pip-z" d="M64 92 H71 L64 99 H71"/>
     <path class="s-muted pip-z" d="M78 74 H88 L78 84 H88" stroke-width="2.8"/>

@@ -163,3 +163,45 @@ describe("demo data", () => {
     expect(new Set(s.sessions.map((x) => x.agent))).toEqual(new Set(["claude", "codex"]));
   });
 });
+
+describe("character theme picker", () => {
+  const themeButton = () => screen.getByRole("button", { name: "Character theme" });
+
+  it("applies the chosen theme to every Pip and remembers it", async () => {
+    localStorage.clear();
+    const { container } = await renderApp(new MockTransport());
+    expect(headerPip(container)!.getAttribute("data-skin")).toBe("nightwatch");
+
+    await fireEvent.click(themeButton());
+    expect(themeButton()).toHaveAttribute("aria-expanded", "true");
+    const group = screen.getByRole("group", { name: "Character theme" });
+    expect(within(group).getAllByRole("radio")).toHaveLength(6);
+
+    await fireEvent.click(within(group).getByLabelText(/Vanguard/));
+    expect(localStorage.getItem("picket.skin")).toBe("vanguard");
+    // Every Pip on screen follows, including the header's; previews keep their own theme.
+    expect(headerPip(container)!.getAttribute("data-skin")).toBe("vanguard");
+
+    await fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(themeButton()).toHaveFocus());
+    for (const pip of container.querySelectorAll("svg.pip")) {
+      expect(pip.getAttribute("data-skin")).toBe("vanguard");
+    }
+    // The theme never changes what a state means.
+    expect(within(container.querySelector("header")!).getByRole("status")).toHaveTextContent("Needs your OK");
+    localStorage.clear();
+  });
+
+  it("pauses card shortcuts while open and closes on Escape", async () => {
+    const transport = new MockTransport();
+    await renderApp(transport);
+    await fireEvent.click(themeButton());
+    await fireEvent.keyDown(window, { key: "a" });
+    expect(transport.responses).toHaveLength(0);
+
+    const radio = screen.getAllByRole("radio")[0];
+    await fireEvent.keyDown(radio, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("group", { name: "Character theme" })).toBeNull());
+    expect(themeButton()).toHaveAttribute("aria-expanded", "false");
+  });
+});
