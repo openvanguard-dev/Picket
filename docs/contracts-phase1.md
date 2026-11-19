@@ -92,8 +92,8 @@ Workstream E creates **only** `crates/picket/src/install/mod.rs` as a one-line p
 
 Rules for the Claude install:
 - Hook entries are tagged by their command, which contains `picket hook claude`.
-- Blocking events get the per-kind timeouts from `spec/protocol.md` §5: PermissionRequest 610 s; PreToolUse with matcher `AskUserQuestion` 130 s.
-- Non-blocking events (Stop, Notification, SessionStart, SessionEnd, UserPromptSubmit, PostToolUse, PreToolUse with matcher `*`) get about 10 s.
+- Blocking events get the per-kind timeouts from `spec/protocol.md` §5: PermissionRequest 610 s, and a **single** PreToolUse entry with matcher `*` at 130 s. It covers AskUserQuestion; the hook returns at once for other tools. (Changed during Phase 1: two PreToolUse entries both matching AskUserQuestion would fire the hook twice.)
+- Non-blocking events (Stop, Notification, SessionStart, SessionEnd, UserPromptSubmit, PostToolUse) get about 10 s.
 - Write a backup `settings.json.picket-backup-<timestamp>`.
 - Show a diff and confirm unless `--yes`. `--dry-run` writes nothing.
 - An install followed by an uninstall leaves the file semantically equal to the original.
