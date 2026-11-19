@@ -9,7 +9,7 @@ Coding agents running in terminals (Claude Code first, Codex next) need the user
   - strictly local, with no cloud and no telemetry;
   - a plain menu-bar/tray UI instead of a notch, with a keyboard-driven queue across sessions.
 
-**Repo:** `git@github.com:openvanguard-dev/Picket.git`, cloned to `/Users/rakesh.c/WD/Rakesh/Picket`. It currently holds only a README.
+**Repo:** `git@github.com:openvanguard-dev/Picket.git`.
 
 **Decisions:**
 - Rust core plus a Tauri v2 UI.
