@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "picket-app",
+  "productName": "Picket",
   "version": "0.1.0",
   "identifier": "dev.openvanguard.picket",
   "build": {
@@ -12,9 +12,18 @@
   "app": {
     "windows": [
       {
-        "title": "picket-app",
-        "width": 800,
-        "height": 600
+        "label": "main",
+        "title": "Picket",
+        "width": 380,
+        "height": 560,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "focus": false
       }
     ],
     "security": {
