@@ -1,0 +1,71 @@
+# Picket CI. Real-agent end-to-end tests are opt-in (PICKET_E2E_REAL=1) and never run here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  rust:
+    name: Rust crates (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --exclude picket-app --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace --exclude picket-app
+      - name: JSON Schemas are up to date
+        run: cargo run -p picket-protocol --bin gen-schemas -- --check
+
+  app:
+    name: Tray app (macOS)
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/picket-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/picket-app/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: picket-app
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Unit tests
+        run: pnpm exec vitest run --passWithNoTests
+      - name: Build frontend
+        run: pnpm build
+      - name: Check Tauri crate
+        run: cargo check -p picket-app
