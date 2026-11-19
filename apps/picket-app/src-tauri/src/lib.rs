@@ -6,6 +6,7 @@
 
 pub mod daemon;
 pub mod ipc_client;
+pub mod launcher;
 pub mod notify;
 pub mod tray;
 
@@ -143,7 +144,10 @@ pub fn run() {
                 tauri::async_runtime::spawn(mock.clone().play_demo(Duration::from_secs(20)));
                 mock
             } else {
-                IpcDaemonClient::spawn(picket_ipc::default_socket_path())
+                let socket = picket_ipc::default_socket_path();
+                // Start the daemon if nobody has; the client reconnects until it is up.
+                launcher::ensure_daemon(&socket, &picket_ipc::picket_home());
+                IpcDaemonClient::spawn(socket)
             };
             app.manage(Client(client.clone()));
 

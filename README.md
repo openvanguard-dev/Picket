@@ -25,6 +25,12 @@ agent hooks → picket hook <agent> <event> ⇄ picket daemon ⇄ tray app / pic
 ```
 Each agent hook runs a short `picket hook` process. It forwards the event to the daemon and, for blocking prompts, waits for your answer. The tray app and `picket ctl` subscribe to the daemon to show sessions and answer requests.
 
+Good to know:
+- **Starting the daemon:** the tray app starts `picket daemon` when none is running, and the daemon keeps running after the app quits. Without the app, start it yourself with `picket daemon`. If no daemon is running, hooks do nothing and your terminal prompts work as usual.
+- **Your terminal still works:** permission prompts stay live in the terminal while Picket shows them, so answer wherever is closer. Claude's multiple-choice questions wait for Picket for up to 2 minutes, then go back to the terminal.
+- **Auto mode:** if Claude Code runs in `auto` permission mode, or your settings pre-approve tools (for example `Bash(*)`), you'll rarely see permission cards. `picket doctor` tells you.
+- **Socket path length:** macOS allows at most 103 bytes for the socket path. The default `~/.picket/picket.sock` is fine; keep any custom `PICKET_HOME` short.
+
 ## Repository layout
 | Path | Contents |
 |---|---|
@@ -35,7 +41,7 @@ Each agent hook runs a short `picket hook` process. It forwards the event to the
 | `crates/picket-e2e` | Agent simulator and acceptance tests |
 | `apps/picket-app` | Tauri v2 + SvelteKit tray app |
 | `spec/` | [Protocol](spec/protocol.md), [JSON Schemas](spec/schemas/), [UI guidelines](spec/ui-guidelines.md) |
-| `docs/` | [Design plan](docs/design-plan.md), [prior art](docs/prior-art.md), [spike findings](docs/spike-findings.md) |
+| `docs/` | [Design plan](docs/design-plan.md), [prior art](docs/prior-art.md), [spike findings](docs/spike-findings.md), [e2e results](docs/e2e-results.md) |
 | `design/` | Design tokens and the Pip mascot |
 
 ## Building from source

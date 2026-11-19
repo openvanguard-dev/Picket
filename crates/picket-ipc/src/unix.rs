@@ -23,6 +23,8 @@ impl Listener {
     /// `AlreadyExists` if `path` is something other than a socket. An existing
     /// parent directory is left as is (it may be shared, like `/tmp`).
     pub fn bind(path: &Path) -> io::Result<Listener> {
+        // The socket is first bound under a longer temporary name; check that one.
+        crate::check_socket_path(&temp_name(path))?;
         if let Some(dir) = path
             .parent()
             .filter(|d| !d.as_os_str().is_empty() && !d.exists())
@@ -117,6 +119,7 @@ pub struct Connection {
 impl Connection {
     /// Connects to a daemon socket. Fails immediately if nothing is listening.
     pub async fn connect(path: &Path) -> io::Result<Connection> {
+        crate::check_socket_path(path)?;
         Ok(Self::from_stream(UnixStream::connect(path).await?))
     }
 
