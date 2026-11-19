@@ -1,0 +1,15 @@
+{
+  "_source": "SYNTHETIC: derived from https://developers.openai.com/codex/hooks.md (-> https://learn.chatgpt.com/docs/hooks.md), read 2026-11-19; not captured from a live Codex",
+  "session_id": "thr_123",
+  "transcript_path": "/workspace/.codex/rollout.jsonl",
+  "cwd": "/workspace/api-service",
+  "model": "gpt-5.5-codex",
+  "hook_event_name": "PermissionRequest",
+  "permission_mode": "default",
+  "turn_id": "turn_1",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "cargo test --workspace",
+    "description": "Run tests outside the sandbox"
+  }
+}
