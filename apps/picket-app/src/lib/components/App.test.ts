@@ -10,7 +10,7 @@ import StateBadge from "./StateBadge.svelte";
 import { get } from "svelte/store";
 import { DEFAULT_SETTINGS, LOCAL_KEY, LocalSettingsBackend, initSettings, settings, updateSettings } from "../settings";
 
-const headerPip = (c: HTMLElement) => c.querySelector("header svg.pip");
+const headerPip = (c: HTMLElement) => c.querySelector("header :is(svg.pip, svg.pipa)");
 
 async function renderApp(transport: Transport) {
   const r = render(App, { transport, retryMs: 60_000 });
@@ -169,7 +169,7 @@ describe("demo data", () => {
 describe("Appearance panel", () => {
   const appearanceButton = () => screen.getByRole("button", { name: "Appearance" });
 
-  it("applies the chosen theme to every Pip and saves it", async () => {
+  it("applies the chosen meerkat outfit to every Pip and saves it", async () => {
     localStorage.clear();
     await initSettings(new LocalSettingsBackend());
     const { container } = await renderApp(new MockTransport());
@@ -177,8 +177,9 @@ describe("Appearance panel", () => {
 
     await fireEvent.click(appearanceButton());
     expect(appearanceButton()).toHaveAttribute("aria-expanded", "true");
-    const themes = screen.getByRole("group", { name: /Character theme/ });
+    const themes = screen.getByRole("group", { name: /Outfit/ });
     expect(within(themes).getAllByRole("radio")).toHaveLength(6);
+    expect(screen.queryByRole("group", { name: /Theme/ })).toBeNull();
 
     await fireEvent.click(within(themes).getByLabelText(/Vanguard/));
     await waitFor(() => expect(get(settings).skin).toBe("vanguard"));
@@ -191,6 +192,35 @@ describe("Appearance panel", () => {
       expect(pip.getAttribute("data-skin")).toBe("vanguard");
     }
     // The theme never changes what a state means.
+    expect(within(container.querySelector("header")!).getByRole("status")).toHaveTextContent("Needs your OK");
+    await updateSettings({ ...DEFAULT_SETTINGS });
+    localStorage.clear();
+  });
+
+  it("switches every Pip to an anime character and themes it, without changing what a state means", async () => {
+    localStorage.clear();
+    await initSettings(new LocalSettingsBackend());
+    const { container } = await renderApp(new MockTransport());
+    await fireEvent.click(appearanceButton());
+    const characters = screen.getByRole("group", { name: "Character" });
+    expect(within(characters).getAllByRole("radio")).toHaveLength(7);
+
+    await fireEvent.click(within(characters).getByLabelText(/Action ♀/));
+    await waitFor(() => expect(get(settings).character).toBe("action-f"));
+    expect(screen.queryByRole("group", { name: /Outfit/ })).toBeNull();
+    const themes = screen.getByRole("group", { name: /Theme/ });
+    expect(within(themes).getAllByRole("radio")).toHaveLength(3);
+    await fireEvent.click(within(themes).getByLabelText(/Frost/));
+    await waitFor(() => expect(get(settings).theme).toBe("frost"));
+    expect(JSON.parse(localStorage.getItem(LOCAL_KEY)!)).toMatchObject({ character: "action-f", theme: "frost" });
+
+    await fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    const pip = headerPip(container)!;
+    expect(pip.classList.contains("pipa")).toBe(true);
+    expect(pip.getAttribute("data-character")).toBe("action-f");
+    expect(pip.getAttribute("data-theme")).toBe("frost");
+    expect(pip.getAttribute("data-mood")).toBe("needs-permission");
+    expect(container.querySelector("svg.pip")).toBeNull();
     expect(within(container.querySelector("header")!).getByRole("status")).toHaveTextContent("Needs your OK");
     await updateSettings({ ...DEFAULT_SETTINGS });
     localStorage.clear();
@@ -222,7 +252,7 @@ describe("Appearance panel", () => {
 
     const radio = screen.getAllByRole("radio")[0];
     await fireEvent.keyDown(radio, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("group", { name: /Character theme/ })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("group", { name: "Character" })).toBeNull());
     expect(appearanceButton()).toHaveAttribute("aria-expanded", "false");
   });
 });

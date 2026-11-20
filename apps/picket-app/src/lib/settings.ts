@@ -4,6 +4,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { derived, get, writable, type Writable } from "svelte/store";
+import { DEFAULT_CHARACTER, DEFAULT_THEME, isCharacter, isTheme, type Character, type Theme } from "./characters";
 import { DEFAULT_SKIN, STORAGE_KEY as LEGACY_SKIN_KEY, isSkin, type Skin } from "./skins";
 
 export type Style = "classic" | "companion";
@@ -14,7 +15,12 @@ export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
 export interface Settings {
   style: Style;
+  /** The meerkat or one of the anime characters. */
+  character: Character;
+  /** The meerkat's outfit. */
   skin: Skin;
+  /** The anime characters' colours. */
+  theme: Theme;
   animation: Animation;
   talk: Talk;
   size: PipSize;
@@ -33,7 +39,9 @@ export const MAX_OPACITY = 100;
 
 export const DEFAULT_SETTINGS: Settings = {
   style: "classic",
+  character: DEFAULT_CHARACTER,
   skin: DEFAULT_SKIN,
+  theme: DEFAULT_THEME,
   animation: "lively",
   talk: "quiet",
   size: "m",
@@ -116,7 +124,9 @@ export function normalize(input: Partial<Record<keyof Settings, unknown>>): Sett
   const opacity = Number(input.opacity);
   return {
     style: pick(input.style, ["classic", "companion"], d.style),
+    character: isCharacter(input.character) ? input.character : d.character,
     skin: isSkin(input.skin) ? input.skin : d.skin,
+    theme: isTheme(input.theme) ? input.theme : d.theme,
     animation: pick(input.animation, ["lively", "calm", "still"], d.animation),
     talk: pick(input.talk, ["quiet", "chatty"], d.talk),
     size: pick(input.size, ["s", "m", "l"], d.size),
@@ -177,4 +187,18 @@ export const skin: Writable<Skin> = {
   subscribe: derived(settings, (s) => s.skin).subscribe,
   set: (value) => void updateSettings({ skin: value }),
   update: (fn) => void updateSettings({ skin: fn(get(settings).skin) }),
+};
+
+/** Who Pip is everywhere: the meerkat or an anime character. Setting it saves the settings. */
+export const character: Writable<Character> = {
+  subscribe: derived(settings, (s) => s.character).subscribe,
+  set: (value) => void updateSettings({ character: value }),
+  update: (fn) => void updateSettings({ character: fn(get(settings).character) }),
+};
+
+/** The anime characters' colour theme. Setting it saves the settings. */
+export const theme: Writable<Theme> = {
+  subscribe: derived(settings, (s) => s.theme).subscribe,
+  set: (value) => void updateSettings({ theme: value }),
+  update: (fn) => void updateSettings({ theme: fn(get(settings).theme) }),
 };

@@ -63,9 +63,9 @@ The app isn't signed yet. Because you built it yourself, macOS opens it normally
 2. **Click the meerkat icon** to open the popover. With nothing connected yet, Pip is asleep and says **No sessions**.
 3. **Click the shirt icon** at the top right of the popover to open **Appearance**.
 4. Under **Style**, choose **Companion**. Pip appears in the **bottom-right corner** of your main display.
-5. Pick a **character theme**, then click **Done**.
+5. Pick a **character**, then its **outfit** (the meerkat) or **theme** (the anime characters), and click **Done**.
 
-![The Appearance panel with Style, Character theme, Background, Companion and Privacy settings](screenshots/appearance.png)
+![The Appearance panel with Style, Character, Background, Companion and Privacy settings](screenshots/appearance.png)
 
 You can move Pip any time: drag him toward another corner and he snaps into place. To go back to the menu bar only, choose **Classic**, or right-click Pip and choose **Switch to Classic**.
 
@@ -146,7 +146,9 @@ Open **Appearance** with the shirt icon in the popover, or right-click Pip.
 | Setting | Options | What it does |
 |---|---|---|
 | Style | Classic, Companion | Menu bar only, or also Pip on your desktop |
-| Character theme | Night Watch, Scout, Night Owl, Tinkerer, Frost, Vanguard | Pip's outfit, everywhere. Labels and colours never change. |
+| Character | Meerkat, Pip ♀, Pip ♂, Vanguard ♂, Vanguard ♀, Action ♂, Action ♀ | Who Pip is, everywhere. Labels and status colours never change. |
+| Outfit | Night Watch, Scout, Night Owl, Tinkerer, Frost, Vanguard | The meerkat's outfit. Shown when the character is the meerkat. |
+| Theme | Night Watch, Frost, Ranger | The anime characters' colours. Shown when the character is an anime character. |
 | Opacity | 60–100% | How see-through the popover and speech bubbles are. Text and buttons stay solid. |
 | Frosted glass | On/off | Blurs what's behind the popover. Speech bubbles use the opacity only. |
 | Animation | Lively, Calm, Still | Hops and confetti, gentle breathing only, or no motion |

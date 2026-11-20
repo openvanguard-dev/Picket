@@ -6,8 +6,10 @@ import {
   LocalSettingsBackend,
   initSettings,
   normalize,
+  character,
   settings,
   skin,
+  theme,
   updateSettings,
   type Settings,
   type SettingsBackend,
@@ -40,6 +42,22 @@ describe("settings", () => {
     const s = normalize({ style: "companion", corner: "middle" as never, opacity: 10, skin: "pirate" as never, sounds: "yes" as never });
     expect(s).toEqual({ ...DEFAULT_SETTINGS, style: "companion", opacity: 60 });
     expect(normalize({ opacity: 250 }).opacity).toBe(100);
+  });
+
+  it("defaults to the meerkat in Night Watch and rejects unknown characters and themes", () => {
+    expect([DEFAULT_SETTINGS.character, DEFAULT_SETTINGS.theme]).toEqual(["meerkat", "nightwatch"]);
+    const s = normalize({ character: "robot" as never, theme: "neon" as never, skin: "scout" });
+    expect([s.character, s.theme, s.skin]).toEqual(["meerkat", "nightwatch", "scout"]);
+    expect(normalize({ character: "vanguard-f", theme: "ranger" })).toMatchObject({ character: "vanguard-f", theme: "ranger" });
+  });
+
+  it("saves the character and theme through their stores", async () => {
+    const backend = new MemoryBackend({ skin: "tinkerer" });
+    await initSettings(backend, undefined);
+    character.set("pip-m");
+    theme.set("frost");
+    await Promise.resolve();
+    expect(backend.saved.at(-1)).toMatchObject({ character: "pip-m", theme: "frost", skin: "tinkerer" });
   });
 
   it("migrates the theme picked before settings existed, once", async () => {

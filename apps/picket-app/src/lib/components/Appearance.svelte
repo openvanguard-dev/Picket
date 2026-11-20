@@ -1,7 +1,7 @@
 <!--
-  Appearance: style (Classic or Companion), character theme, background, and the
-  Companion options. A theme or style changes how Pip looks and where he lives, never
-  what a state means.
+  Appearance: style (Classic or Companion), character, its outfit (meerkat) or colour
+  theme (anime), background, and the Companion options. These change how Pip looks and
+  where Pip lives, never what a state means.
 -->
 <script lang="ts">
   import type { Mood } from "../protocol";
@@ -16,6 +16,7 @@
     type Style,
     type Talk,
   } from "../settings";
+  import { CHARACTERS, THEMES, isAnime } from "../characters";
   import { SKINS } from "../skins";
   import Pip from "./Pip.svelte";
 
@@ -91,23 +92,63 @@
   </fieldset>
 
   <fieldset>
-    <legend>Character theme <span class="aside caption muted">Outfit only</span></legend>
+    <legend>Character</legend>
     <div class="skins">
-      {#each SKINS as k (k.id)}
-        <label class="card skin" class:selected={$settings.skin === k.id} title={k.blurb}>
+      {#each CHARACTERS as c (c.id)}
+        <label class="card skin" class:selected={$settings.character === c.id} title={c.blurb}>
           <input
             type="radio"
-            name="skin"
-            value={k.id}
-            checked={$settings.skin === k.id}
-            onchange={() => updateSettings({ skin: k.id })}
+            name="character"
+            value={c.id}
+            checked={$settings.character === c.id}
+            onchange={() => updateSettings({ character: c.id })}
           />
-          <Pip mood={preview} size={56} skin={k.id} still />
-          <span class="name small">{k.name}</span>
+          <Pip mood={preview} size={56} character={c.id} still />
+          <span class="name small">{c.name}</span>
         </label>
       {/each}
     </div>
   </fieldset>
+
+  {#if isAnime($settings.character)}
+    <fieldset>
+      <legend>Theme <span class="aside caption muted">Colours only</span></legend>
+      <div class="skins">
+        {#each THEMES as t (t.id)}
+          <label class="card skin" class:selected={$settings.theme === t.id} title={t.blurb}>
+            <input
+              type="radio"
+              name="theme"
+              value={t.id}
+              checked={$settings.theme === t.id}
+              onchange={() => updateSettings({ theme: t.id })}
+            />
+            <Pip mood={preview} size={56} theme={t.id} still />
+            <span class="name small">{t.name}</span>
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+  {:else}
+    <fieldset>
+      <legend>Outfit <span class="aside caption muted">Meerkat only</span></legend>
+      <div class="skins">
+        {#each SKINS as k (k.id)}
+          <label class="card skin" class:selected={$settings.skin === k.id} title={k.blurb}>
+            <input
+              type="radio"
+              name="skin"
+              value={k.id}
+              checked={$settings.skin === k.id}
+              onchange={() => updateSettings({ skin: k.id })}
+            />
+            <Pip mood={preview} size={56} skin={k.id} still />
+            <span class="name small">{k.name}</span>
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+  {/if}
 
   <fieldset>
     <legend>Background <span class="aside caption muted">Popover and bubbles</span></legend>

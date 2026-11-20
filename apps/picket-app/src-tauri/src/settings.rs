@@ -67,6 +67,17 @@ pub enum Corner {
     BottomRight,
 }
 
+/// Who Pip is: the meerkat (dressed by a skin) or an anime character (coloured by a theme).
+pub const CHARACTERS: [&str; 7] = [
+    "meerkat",
+    "pip-f",
+    "pip-m",
+    "vanguard-m",
+    "vanguard-f",
+    "action-m",
+    "action-f",
+];
+/// The meerkat's outfits.
 pub const SKINS: [&str; 6] = [
     "nightwatch",
     "scout",
@@ -75,6 +86,8 @@ pub const SKINS: [&str; 6] = [
     "frost",
     "vanguard",
 ];
+/// The anime characters' colour themes.
+pub const THEMES: [&str; 3] = ["nightwatch", "frost", "ranger"];
 pub const MIN_OPACITY: u8 = 60;
 pub const MAX_OPACITY: u8 = 100;
 
@@ -82,7 +95,9 @@ pub const MAX_OPACITY: u8 = 100;
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     pub style: Style,
+    pub character: String,
     pub skin: String,
+    pub theme: String,
     pub animation: Animation,
     pub talk: Talk,
     pub size: PipSize,
@@ -100,7 +115,9 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             style: Style::Classic,
+            character: CHARACTERS[0].into(),
             skin: SKINS[0].into(),
+            theme: THEMES[0].into(),
             animation: Animation::Lively,
             talk: Talk::Quiet,
             size: PipSize::M,
@@ -117,8 +134,14 @@ impl Settings {
     /// Brings out-of-range values back into range (hand-edited or older files).
     pub fn normalized(mut self) -> Self {
         self.opacity = self.opacity.clamp(MIN_OPACITY, MAX_OPACITY);
+        if !CHARACTERS.contains(&self.character.as_str()) {
+            self.character = CHARACTERS[0].into();
+        }
         if !SKINS.contains(&self.skin.as_str()) {
             self.skin = SKINS[0].into();
+        }
+        if !THEMES.contains(&self.theme.as_str()) {
+            self.theme = THEMES[0].into();
         }
         self
     }
@@ -204,7 +227,9 @@ mod tests {
         let path = temp("roundtrip");
         let s = Settings {
             style: Style::Companion,
+            character: "action-f".into(),
             skin: "vanguard".into(),
+            theme: "ranger".into(),
             animation: Animation::Calm,
             talk: Talk::Chatty,
             size: PipSize::L,
@@ -235,7 +260,7 @@ mod tests {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(
             &path,
-            r#"{"style":"companion","corner":"middle","opacity":20,"skin":"pirate","sounds":true,"future":1}"#,
+            r#"{"style":"companion","corner":"middle","opacity":20,"skin":"pirate","character":"robot","theme":"neon","sounds":true,"future":1}"#,
         )
         .unwrap();
         let s = load(&path);
@@ -243,6 +268,19 @@ mod tests {
         assert_eq!(s.corner, Corner::BottomRight);
         assert_eq!(s.opacity, MIN_OPACITY);
         assert_eq!(s.skin, "nightwatch");
+        assert_eq!(s.character, "meerkat");
+        assert_eq!(s.theme, "nightwatch");
         assert!(s.sounds);
+    }
+
+    #[test]
+    fn older_files_keep_their_skin_and_get_the_meerkat() {
+        let path = temp("older");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, r#"{"style":"classic","skin":"scout"}"#).unwrap();
+        let s = load(&path);
+        assert_eq!(s.skin, "scout");
+        assert_eq!(s.character, "meerkat");
+        assert_eq!(s.theme, "nightwatch");
     }
 }
