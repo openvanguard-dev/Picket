@@ -455,3 +455,19 @@ fn symlinked_settings_stay_symlinked() {
     );
     assert_eq!(fs::read_to_string(&real).unwrap(), ORIGINAL);
 }
+
+#[cfg(unix)]
+#[test]
+fn rewrites_keep_private_settings_private() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    std::fs::write(&path, "{}\n").unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    super::write_atomic(&path, "{\"a\":1}\n").unwrap();
+    let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+    assert_eq!(mode, 0o600);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "{\"a\":1}\n");
+    let leftovers: Vec<_> = std::fs::read_dir(dir.path()).unwrap().collect();
+    assert_eq!(leftovers.len(), 1);
+}

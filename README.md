@@ -26,6 +26,8 @@ Then restart your Claude Code sessions. The [user guide](docs/user-guide.md) wal
 | [Protocol guide](docs/protocol-guide.md) | How the pieces talk; build your own UI, script or agent adapter |
 | [Protocol spec](spec/protocol.md) | The normative wire format and rules, with [JSON Schemas](spec/schemas/) |
 | [Contributing](CONTRIBUTING.md) | Dev setup, checks, app workflow, PR checklist |
+| [Security](SECURITY.md) | How to report a vulnerability, and what Picket promises |
+| [Release checklist](docs/release-checklist.md) | What's left before a public release |
 
 ## Highlights
 - **Local only.** The daemon listens on a Unix socket owned by you (`~/.picket/picket.sock`, mode `0600`). It has no TCP listener, no cloud service and no telemetry. Prompt payloads never leave your machine.

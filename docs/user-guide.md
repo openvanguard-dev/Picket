@@ -129,7 +129,7 @@ When an agent needs you, Pip raises his lantern and a speech bubble appears:
 |---|---|---|
 | ![Pip asking to run a command](screenshots/companion-permission.png) | ![Pip asking which database to use, with option buttons](screenshots/companion-question.png) | ![Pip giving a status round-up of three sessions](screenshots/companion-poke.png) |
 
-- **Let it run**, **Not this time** or **Answer in terminal** answers a permission.
+- For a shell command, **Let it run**, **Not this time** or **Answer in terminal** answers it. For anything else, like a file edit or an MCP tool, Pip can't show the whole input in a bubble, so you get **Review it**, which opens the full request in the popover.
 - Tap an option to answer a simple question. Questions with several parts or multiple choices open in the popover.
 - **+1 waiting** on Pip means more requests are queued; they show one at a time.
 - **Click** Pip for a round-up of your sessions. **Double-click** opens the popover. **Right-click** gives **Hide Pip for 1 hour**, **Switch to Classic** and **Appearance…**.

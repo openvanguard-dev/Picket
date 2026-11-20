@@ -61,8 +61,13 @@ impl Listener {
     }
 
     /// Waits for the next client.
+    ///
+    /// Fails with `PermissionDenied` (and drops the connection) when the client runs as
+    /// another user. The socket mode already prevents that; this is defence in depth for
+    /// sockets placed in shared directories.
     pub async fn accept(&self) -> io::Result<Connection> {
         let (stream, _) = self.inner.accept().await?;
+        check_same_user(&stream, "client")?;
         Ok(Connection::from_stream(stream))
     }
 
@@ -80,6 +85,21 @@ impl Drop for Listener {
         if ours {
             let _ = std::fs::remove_file(&self.path);
         }
+    }
+}
+
+/// Errors unless the process at the other end of `stream` has our effective user id.
+fn check_same_user(stream: &UnixStream, peer: &str) -> io::Result<()> {
+    let theirs = stream.peer_cred()?.uid();
+    // SAFETY: geteuid has no preconditions and cannot fail.
+    let ours = unsafe { libc::geteuid() };
+    if theirs == ours {
+        Ok(())
+    } else {
+        Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            format!("refusing {peer} running as uid {theirs} (expected {ours})"),
+        ))
     }
 }
 
@@ -118,9 +138,14 @@ pub struct Connection {
 
 impl Connection {
     /// Connects to a daemon socket. Fails immediately if nothing is listening.
+    ///
+    /// Fails with `PermissionDenied` when the process listening on `path` runs as another
+    /// user, so prompts never go to (or answers come from) someone else's daemon.
     pub async fn connect(path: &Path) -> io::Result<Connection> {
         crate::check_socket_path(path)?;
-        Ok(Self::from_stream(UnixStream::connect(path).await?))
+        let stream = UnixStream::connect(path).await?;
+        check_same_user(&stream, "daemon")?;
+        Ok(Self::from_stream(stream))
     }
 
     fn from_stream(stream: UnixStream) -> Connection {
@@ -265,6 +290,13 @@ mod tests {
                 version: "0".into(),
             },
         }
+    }
+
+    #[tokio::test]
+    async fn peers_running_as_us_are_accepted() {
+        let (a, b) = UnixStream::pair().unwrap();
+        check_same_user(&a, "client").unwrap();
+        check_same_user(&b, "daemon").unwrap();
     }
 
     #[tokio::test]

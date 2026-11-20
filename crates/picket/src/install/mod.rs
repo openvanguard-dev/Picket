@@ -278,7 +278,25 @@ fn write_atomic(path: &Path, text: &str) -> Result<()> {
         .into_owned();
     let tmp = path.with_file_name(format!(".{name}.picket-tmp-{}", std::process::id()));
     let result = (|| -> Result<()> {
-        fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
+        // Create the temp file with the original's mode (0600 for a new file), so the
+        // settings are never readable by others, even briefly.
+        let mut options = fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+            let mode = fs::metadata(path).map_or(0o600, |m| m.permissions().mode() & 0o777);
+            options.mode(mode);
+        }
+        let _ = fs::remove_file(&tmp);
+        {
+            use std::io::Write;
+            let mut f = options
+                .open(&tmp)
+                .with_context(|| format!("cannot create {}", tmp.display()))?;
+            f.write_all(text.as_bytes())
+                .with_context(|| format!("cannot write {}", tmp.display()))?;
+        }
         if let Ok(meta) = fs::metadata(path) {
             fs::set_permissions(&tmp, meta.permissions())?;
         }

@@ -54,6 +54,31 @@ describe("Companion Pip", () => {
     expect(transport.responses[0].decision).toEqual({ kind: "deny" });
   });
 
+  it("never offers one-click approval for input the bubble can't show in full", async () => {
+    const edit = {
+      ...permission("p1", "api-service", at(0)),
+      permission: { tool: "Edit", input: { file_path: "/repo/.env", old_string: "a", new_string: "b" }, summary: "Edit /repo/.env" },
+    };
+    const mcp = {
+      ...permission("p2", "api-service", at(1)),
+      permission: { tool: "mcp__db__query", input: { sql: "DROP TABLE users" }, summary: "Use mcp__db__query" },
+    };
+    const odd = {
+      ...permission("p3", "api-service", at(2)),
+      permission: { tool: "Bash", input: { command: "ls", env: { LD_PRELOAD: "x" } }, summary: "Run: ls" },
+    };
+    for (const req of [edit, mcp, odd]) {
+      const r = await renderCompanion({ sessions: [view("api-service", "needs-permission")], pending: [req] });
+      await screen.findByText(/^Psst!/);
+      expect(screen.queryByRole("button", { name: "Let it run" })).toBeNull();
+      await fireEvent.click(screen.getByRole("button", { name: "Review it" }));
+      expect(r.host.showPopover).toHaveBeenCalled();
+      await fireEvent.click(screen.getByRole("button", { name: "Not this time" }));
+      expect(r.transport.responses[0].decision).toEqual({ kind: "deny" });
+      r.unmount();
+    }
+  });
+
   it("labels the bubble by the request it shows, not the overall state", async () => {
     const { container } = await renderCompanion({
       sessions: [view("web-app", "asking"), view("api-service", "needs-permission")],

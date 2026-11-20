@@ -69,3 +69,19 @@ jobs:
         run: pnpm build
       - name: Check Tauri crate
         run: cargo check -p picket-app
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust advisories (RustSec)
+        uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - name: npm advisories
+        working-directory: apps/picket-app
+        run: pnpm audit --prod

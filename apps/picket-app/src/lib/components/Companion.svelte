@@ -73,10 +73,26 @@
     return `use ${tool || "a tool"}`;
   }
 
-  /** What the bubble shows for the request, verbatim where it matters (the command). */
-  function detail(req: Request): string {
+  const SHELL_TOOLS = ["Bash", "shell", "exec_command"];
+
+  /**
+   * The exact command when the bubble can show everything being approved: a shell tool
+   * whose input is the command (plus harmless display fields). Anything else, such as a
+   * file edit or an MCP call, has input the bubble can't show in full, so it opens in
+   * the popover instead of offering one-click approval.
+   */
+  function shellCommand(req: Request): string | undefined {
+    const perm = req.permission;
+    if (!perm || !SHELL_TOOLS.includes(perm.tool)) return undefined;
+    const input = perm.input as Record<string, unknown> | null;
+    if (!input || typeof input.command !== "string") return undefined;
+    const harmless = ["command", "description", "timeout", "run_in_background"];
+    return Object.keys(input).every((k) => harmless.includes(k)) ? input.command : undefined;
+  }
+
+  /** A short pointer to what's affected, for requests that open in the popover. */
+  function target(req: Request): string {
     const input = req.permission?.input as Record<string, unknown> | undefined;
-    if (typeof input?.command === "string") return `$ ${input.command}`;
     if (typeof input?.file_path === "string") return input.file_path;
     return req.permission?.summary ?? "";
   }
@@ -226,12 +242,22 @@
       </div>
       {#if current.kind === "permission"}
         <p class="say">Psst! {agentName(current.session.agent)} wants to {verb(current)}.</p>
-        {#if detail(current)}<pre class="cmd">{detail(current)}</pre>{/if}
-        <div class="actions">
-          <button type="button" class="btn yes" disabled={busy} onclick={() => respond({ kind: "allow" })}>Let it run</button>
-          <button type="button" class="btn no" disabled={busy} onclick={() => respond({ kind: "deny" })}>Not this time</button>
-          <button type="button" class="link" disabled={busy} onclick={() => respond({ kind: "defer" })}>Answer in terminal</button>
-        </div>
+        {@const command = shellCommand(current)}
+        {#if command !== undefined}
+          <pre class="cmd">$ {command}</pre>
+          <div class="actions">
+            <button type="button" class="btn yes" disabled={busy} onclick={() => respond({ kind: "allow" })}>Let it run</button>
+            <button type="button" class="btn no" disabled={busy} onclick={() => respond({ kind: "deny" })}>Not this time</button>
+            <button type="button" class="link" disabled={busy} onclick={() => respond({ kind: "defer" })}>Answer in terminal</button>
+          </div>
+        {:else}
+          {#if target(current)}<pre class="cmd">{target(current)}</pre>{/if}
+          <div class="actions">
+            <button type="button" class="btn yes" onclick={() => host.showPopover()}>Review it</button>
+            <button type="button" class="btn no" disabled={busy} onclick={() => respond({ kind: "deny" })}>Not this time</button>
+            <button type="button" class="link" disabled={busy} onclick={() => respond({ kind: "defer" })}>Answer in terminal</button>
+          </div>
+        {/if}
         <p class="caption muted">Your terminal is asking too. Nothing runs without you.</p>
       {:else if current.kind === "question" && simpleQuestion}
         {@const q = current.question!.questions[0]}

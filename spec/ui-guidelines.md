@@ -49,6 +49,7 @@ Icons are simple 16 px line icons drawn in `currentColor` (the gallery has a ref
 - Say what will happen, especially on the safe path. Picket never auto-allows. When Picket is unsure, offline or out of time, the question goes back to the terminal. Say so ("went back to your terminal").
 - No alarm words ("CRITICAL", "BLOCKED", "!!!"). No guilt ("You missed..."). No exclamation marks except in `done`, and use them rarely even there.
 - Show the exact command, file path or tool input in the mono font, untruncated or with a visible "show all". Never paraphrase the thing being approved.
+- Offer Allow only next to the complete input. A compact surface (a notification, a speech bubble) that can't show all of it offers Deny, Answer in terminal and a way to open the full request, but never Allow.
 - Buttons are verbs: "Allow", "Deny", "Allow once", "Open plan", "Answer". Deny is never styled as the primary action, and Allow is never pre-focused for a command that writes, deletes or uses the network.
 - Labels are sentence case and short. They are the required label in section 1.1. Copy examples are suggestions.
 
