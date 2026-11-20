@@ -94,6 +94,9 @@ node scripts/screenshots.mjs                # writes docs/screenshots/*.png (nee
 ## Agent adapters
 New adapter behaviour must be backed by recorded payloads under `tests/fixtures/<agent>/<version>/`, with personal paths scrubbed. Note which agent version you verified against.
 
+## Releases
+Maintainers cut releases by pushing a `vX.Y.Z` tag; see [docs/release-checklist.md](docs/release-checklist.md). `./scripts/build-macos-release.sh` builds the same universal `.dmg` and CLI tarball locally (into `dist/`), unsigned unless you set the `APPLE_*` variables it lists. Release builds bundle the `picket` CLI inside the app through `apps/picket-app/src-tauri/tauri.release.conf.json`.
+
 ## Pull request checklist
 - [ ] The checks above pass (they match CI).
 - [ ] New behaviour has tests next to the code or under `tests/`; UI changes have Vitest tests.

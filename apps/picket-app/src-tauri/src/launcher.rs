@@ -52,11 +52,20 @@ fn daemon_running(_socket: &Path) -> bool {
     false
 }
 
-/// `PICKET_BIN`, then `picket` on `PATH`, then the usual install locations. Apps opened
-/// from Finder get a minimal `PATH`, so the fallbacks matter.
+/// `PICKET_BIN`, then the `picket` bundled next to the app's executable (release builds
+/// ship it in `Picket.app/Contents/MacOS`, so app and daemon versions match), then
+/// `picket` on `PATH`, then the usual install locations. Apps opened from Finder get a
+/// minimal `PATH`, so the fallbacks matter.
 fn find_picket() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("PICKET_BIN").filter(|p| !p.is_empty()) {
         return Some(PathBuf::from(p));
+    }
+    if let Some(bundled) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|d| d.join("picket")))
+        .filter(|p| p.is_file())
+    {
+        return Some(bundled);
     }
     let on_path = std::env::var_os("PATH")
         .map(|paths| {
