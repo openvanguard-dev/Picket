@@ -32,7 +32,7 @@ jobs:
     env:
       SIGNED: ${{ secrets.APPLE_SIGNING_IDENTITY != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Tag matches the version
         if: startsWith(github.ref, 'refs/tags/')
