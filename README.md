@@ -74,4 +74,4 @@ Good to know:
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and the protocol-change policy.
 
 ## License
-[Apache-2.0](LICENSE)
+The code is [Apache-2.0](LICENSE). Pip, the icons and the Picket and OpenVanguard names and logos are reserved; see [design/LICENSE.md](design/LICENSE.md).

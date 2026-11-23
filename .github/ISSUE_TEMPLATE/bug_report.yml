@@ -1,0 +1,62 @@
+name: Bug report
+description: Something in Picket doesn't work as described.
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Security problems go to [a private advisory](https://github.com/openvanguard-dev/Picket/security/advisories/new), not here.**
+        Before pasting logs or payloads, remove personal paths, tokens and real prompts.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the daemon with `picket daemon`
+        2. Ask Claude Code to run `npm test`
+        3. ...
+    validations: { required: true }
+  - type: input
+    id: picket-version
+    attributes:
+      label: Picket version
+      description: Output of `picket --version`.
+    validations: { required: true }
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, Codex, Other / not agent-related]
+    validations: { required: true }
+  - type: input
+    id: agent-version
+    attributes:
+      label: Agent version
+      placeholder: "claude --version"
+  - type: input
+    id: os
+    attributes:
+      label: macOS version
+      placeholder: "macOS 15.2"
+    validations: { required: true }
+  - type: dropdown
+    id: style
+    attributes:
+      label: App style
+      options: [Classic popover, Companion Pip, CLI only (picket ctl)]
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `picket doctor`
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (optional)
+      description: Run with `PICKET_LOG=debug`. Scrub personal data first.
+      render: text

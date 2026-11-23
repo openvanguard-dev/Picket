@@ -1,0 +1,29 @@
+# Who reviews what. GitHub asks these owners to review any pull request that touches
+# the matching paths, and the main-branch ruleset requires their approval.
+# Later rules win, so keep the catch-all first.
+#
+# Today there is one maintainer. When more join, create the team
+# @openvanguard-dev/picket-maintainers, replace @rakeshprabhu below with it, and give
+# area teams (for example @openvanguard-dev/picket-protocol) the paths they own.
+
+*                               @rakeshprabhu
+
+# The safety core: never auto-allow, fail open, local only. Changes here need a maintainer.
+/crates/picket/                 @rakeshprabhu
+/crates/picket-ipc/             @rakeshprabhu
+/crates/picket-adapters/        @rakeshprabhu
+
+# The protocol is frozen per version; other UIs and agents build on it.
+/spec/                          @rakeshprabhu
+/crates/picket-protocol/        @rakeshprabhu
+
+# The app, Pip and the design tokens.
+/apps/picket-app/               @rakeshprabhu
+/design/                        @rakeshprabhu
+
+# Build, release and repository policy.
+/.github/                       @rakeshprabhu
+/scripts/                       @rakeshprabhu
+/Cargo.toml                     @rakeshprabhu
+/LICENSE                        @rakeshprabhu
+/SECURITY.md                    @rakeshprabhu

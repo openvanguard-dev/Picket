@@ -1,0 +1,30 @@
+name: Protocol change or new agent adapter
+description: Propose a change to the Picket protocol, or support for another coding agent.
+labels: [protocol, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The protocol is frozen per version and other UIs build on it, so wire changes are discussed here before any pull request. See [spec/protocol.md](https://github.com/openvanguard-dev/Picket/blob/main/spec/protocol.md).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options: [New message or field, Change to existing behaviour, New agent adapter, Clarification of the spec]
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The messages or fields involved, with a JSON example.
+    validations: { required: true }
+  - type: dropdown
+    id: compat
+    attributes:
+      label: Compatibility
+      options: [Backward compatible (minor), Breaking (major version bump), Not sure]
+    validations: { required: true }
+  - type: textarea
+    id: agent
+    attributes:
+      label: For a new adapter, which agent and version, and which hook events can block?
