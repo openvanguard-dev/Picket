@@ -133,8 +133,7 @@ fn image(glyph: Glyph) -> Image<'static> {
 /// Builds the tray icon. A left click toggles the popover under it.
 pub fn create<R: Runtime>(app: &AppHandle<R>, model: &TrayModel) -> tauri::Result<TrayIcon<R>> {
     TrayIconBuilder::with_id(TRAY_ID)
-        .icon(image(model.glyph()))
-        .icon_as_template(true)
+        .icon_templated(image(model.glyph()))
         .tooltip(model.tooltip())
         .show_menu_on_left_click(false)
         .on_tray_icon_event(|tray, event| {
@@ -155,9 +154,8 @@ pub fn create<R: Runtime>(app: &AppHandle<R>, model: &TrayModel) -> tauri::Resul
 /// Swaps the glyph and title to match the model.
 pub fn refresh<R: Runtime>(app: &AppHandle<R>, model: &TrayModel) {
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
-        let _ = tray.set_icon(Some(image(model.glyph())));
-        // macOS can drop the template flag when the image changes.
-        let _ = tray.set_icon_as_template(true);
+        // Sets the image and the template flag in one call, so macOS can't drop the flag.
+        let _ = tray.set_icon_templated(Some(image(model.glyph())));
         let _ = tray.set_tooltip(Some(model.tooltip()));
     }
 }
