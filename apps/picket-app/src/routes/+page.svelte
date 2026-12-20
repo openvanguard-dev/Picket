@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import App from "$lib/components/App.svelte";
-  import Companion from "$lib/components/Companion.svelte";
-  import { createHost, currentView } from "$lib/host";
-  import { initSettings, settings } from "$lib/settings";
-  import { createTransport } from "$lib/transport";
+  import App from "#lib/components/App.svelte";
+  import Companion from "#lib/components/Companion.svelte";
+  import { createHost, currentView } from "#lib/host.ts";
+  import { initSettings, settings } from "#lib/settings.ts";
+  import { createTransport } from "#lib/transport.ts";
 
   // One frontend, two windows: the popover and the companion (by window label).
   const view = currentView();
