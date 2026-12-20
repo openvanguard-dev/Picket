@@ -101,6 +101,8 @@ jobs:
       # Lets anyone check that a download was built here, from this commit:
       #   gh attestation verify <file> --repo openvanguard-dev/Picket
       - name: Attest build provenance
+        # GitHub's Free plan only issues attestations for public repositories.
+        if: ${{ !github.event.repository.private }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/*
