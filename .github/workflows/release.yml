@@ -29,10 +29,12 @@ jobs:
     runs-on: macos-latest
     permissions:
       contents: write # create the draft release
+      id-token: write # sign the build provenance (Sigstore)
+      attestations: write # store the build provenance
     env:
       SIGNED: ${{ secrets.APPLE_SIGNING_IDENTITY != '' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Tag matches the version
         if: startsWith(github.ref, 'refs/tags/')
@@ -41,18 +43,19 @@ jobs:
           [[ "${GITHUB_REF_NAME}" == "v${version}" ]] || {
             echo "::error::tag ${GITHUB_REF_NAME} doesn't match Cargo.toml version ${version}"; exit 1; }
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: pnpm
           cache-dependency-path: apps/picket-app/pnpm-lock.yaml
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
+          toolchain: stable
           targets: aarch64-apple-darwin,x86_64-apple-darwin
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Import the signing certificate
         if: env.SIGNED == 'true'
@@ -95,7 +98,16 @@ jobs:
             spctl --assess --type execute --verbose "$app"
           fi
 
-      - uses: actions/upload-artifact@v7
+      # Lets anyone check that a download was built here, from this commit:
+      #   gh attestation verify <file> --repo openvanguard-dev/Picket
+      - name: Attest build provenance
+        # GitHub's Free plan only issues attestations for public repositories.
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: picket-macos
           path: dist/
@@ -109,7 +121,8 @@ jobs:
           if [[ "$SIGNED" != "true" ]]; then
             printf '> **Unsigned build.** macOS will refuse to open it until you right-click Picket.app and choose **Open**.\n\n' > "$notes"
           fi
-          printf 'Verify downloads with `shasum -a 256 -c SHA256SUMS`.\n' >> "$notes"
+          printf 'Verify downloads with `shasum -a 256 -c SHA256SUMS`, and where they were built with\n' >> "$notes"
+          printf '`gh attestation verify <file> --repo %s`.\n' "$GITHUB_REPOSITORY" >> "$notes"
           gh release create "$GITHUB_REF_NAME" dist/* --draft --generate-notes \
             --title "Picket $GITHUB_REF_NAME" --notes-file "$notes"
 

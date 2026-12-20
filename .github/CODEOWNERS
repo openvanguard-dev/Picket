@@ -1,10 +1,13 @@
 # Who reviews what. GitHub asks these owners to review any pull request that touches
-# the matching paths, and the main-branch ruleset requires their approval.
+# the matching paths, and the "main" ruleset requires a code owner's approval to merge.
 # Later rules win, so keep the catch-all first.
 #
-# Today there is one maintainer. When more join, create the team
-# @openvanguard-dev/picket-maintainers, replace @rakeshprabhu below with it, and give
-# area teams (for example @openvanguard-dev/picket-protocol) the paths they own.
+# Today there is one maintainer, and GitHub doesn't let you approve your own pull
+# request, so the ruleset lets repository admins bypass the review, but only by merging
+# a pull request: nobody can push to main directly. When more maintainers join, create
+# the team @openvanguard-dev/picket-maintainers, replace @rakeshprabhu below with it,
+# give area teams (for example @openvanguard-dev/picket-protocol) the paths they own,
+# and remove the admin bypass from the ruleset.
 
 *                               @rakeshprabhu
 
