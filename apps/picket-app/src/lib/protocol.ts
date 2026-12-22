@@ -70,6 +70,26 @@ export const MOODS: readonly Mood[] = [
 export interface SessionView extends Session {
   state: SessionState;
   lastEventAt: string;
+  /** Read-only insight: running subagents and token usage, when known. */
+  activity?: Activity;
+}
+
+/** Token counts of a session and its subagents, each kind separately. */
+export interface TokenUsage {
+  /** Uncached input tokens. */
+  input: number;
+  /** Output tokens, thinking included. */
+  output: number;
+  cacheRead: number;
+  cacheWrite: number;
+  /** The part of `output` spent on thinking. */
+  thinking: number;
+}
+
+export interface Activity {
+  subagentsRunning: number;
+  /** Absent when the agent's usage can't be read. */
+  tokens?: TokenUsage;
 }
 
 export type EventKind =
@@ -79,7 +99,9 @@ export type EventKind =
   | "tool-started"
   | "tool-finished"
   | "turn-done"
-  | "notification";
+  | "notification"
+  | "subagent-started"
+  | "subagent-finished";
 
 export interface EventData {
   tool?: string;
@@ -88,6 +110,10 @@ export interface EventData {
   message?: string;
   notificationType?: string;
   transcriptPath?: string;
+  agentId?: string;
+  agentType?: string;
+  runningAgents?: string[];
+  agentTranscriptPath?: string;
 }
 
 export interface Event {

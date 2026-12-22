@@ -370,6 +370,7 @@ mod tests {
                     session: request("x").session,
                     state: SessionState::Working,
                     last_event_at: "2026-11-19T10:00:01.000Z".into(),
+                    activity: None,
                 },
             })
             .await

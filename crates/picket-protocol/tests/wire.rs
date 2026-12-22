@@ -116,3 +116,42 @@ fn line_limit_and_versions() {
     assert!(!is_compatible("picket/1.0"));
     assert!(!is_compatible("other/0.1"));
 }
+
+#[test]
+fn subagent_events_and_session_activity() {
+    let m = round_trip(json!({
+        "type": "event", "id": "e1", "ts": "2026-11-19T10:15:30.123Z", "session": session(),
+        "kind": "subagent-started", "data": {"agentId": "a1", "agentType": "Explore"}
+    }));
+    let Message::Event(ev) = m else { panic!() };
+    assert_eq!(ev.kind, EventKind::SubagentStarted);
+    round_trip(json!({
+        "type": "event", "id": "e2", "ts": "2026-11-19T10:15:31.123Z", "session": session(),
+        "kind": "subagent-finished",
+        "data": {"agentId": "a1", "agentTranscriptPath": "/x/subagents/agent-a1.jsonl"}
+    }));
+    round_trip(json!({
+        "type": "event", "id": "e3", "ts": "2026-11-19T10:15:32.123Z", "session": session(),
+        "kind": "turn-done", "data": {"runningAgents": ["a2"]}
+    }));
+
+    let mut view = session();
+    view["state"] = json!("working");
+    view["lastEventAt"] = json!("2026-11-19T10:15:32.123Z");
+    view["activity"] = json!({"subagentsRunning": 2,
+        "tokens": {"input": 8, "output": 577, "cacheRead": 96737, "cacheWrite": 81277, "thinking": 289}});
+    let m = round_trip(json!({"type": "session-updated", "session": view}));
+    let Message::SessionUpdated { session: v } = m else {
+        panic!()
+    };
+    let a = v.activity.unwrap();
+    assert_eq!(a.subagents_running, 2);
+    assert_eq!(a.tokens.unwrap().output, 577);
+
+    // Activity without tokens (an agent whose usage Picket cannot read).
+    let mut view = session();
+    view["state"] = json!("working");
+    view["lastEventAt"] = json!("2026-11-19T10:15:32.123Z");
+    view["activity"] = json!({"subagentsRunning": 1});
+    round_trip(json!({"type": "session-updated", "session": view}));
+}

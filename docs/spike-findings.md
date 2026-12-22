@@ -33,3 +33,15 @@ Date: 2026-11-19. Method: a scratch project with project-level `.claude/settings
 4. **AskUserQuestion** answering works only in interactive sessions. Real-agent automated tests must drive `claude` through `tmux` (`picket-e2e` real mode), not `claude -p`.
 5. **Users in `auto` mode, or with broad allow rules, will rarely see permission requests.** The README should explain this, and `picket doctor` should report the active permission mode.
 6. **Hook timeout for blocking events:** set `timeout` to about 600s in the installer. Because the dialog is live anyway, a long hook timeout has no UX cost.
+
+## Addendum: subagents and token usage (2.1.353, 2026-12-20)
+Captured with `claude -p` and hooks that dump stdin; fixtures in `tests/fixtures/claude/2.1.353/`.
+- `SubagentStart` carries `agent_id` and `agent_type`. `SubagentStop` adds `agent_transcript_path`, `last_assistant_message` and `background_tasks`.
+- Tool hooks fired inside a subagent (`PreToolUse`, `PostToolUse`) carry the subagent's `agent_id` and `agent_type`. The subagent's own `SubagentHandback` `PostToolUse` arrives **after** `SubagentStop`.
+- A background subagent (`run_in_background: true`) is still running when the parent's `Stop` fires. That `Stop` lists it in `background_tasks` (`{id, type: "subagent", status: "running", agent_type}`); its `SubagentStop` comes later, followed by another `Stop` with an empty list.
+- Token usage is not in any hook payload. Each assistant line in the transcript has `message.usage` (`input_tokens`, `output_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens_details.thinking_tokens`, the last part of `output_tokens`). One response is written as several lines that share `message.id` and repeat the same usage, so count it once per id.
+- Subagents write their own transcripts at `<session transcript without .jsonl>/subagents/agent-<id>.jsonl` (plus an `agent-<id>.meta.json`). Even a trivial subagent's transcript is several hundred KB, so read it incrementally.
+- The parent's `Agent` `PostToolUse` has `totalTokens` and `usage`, but they describe the subagent's last request only, not a running total. Don't use them for totals.
+- The final assistant line can land after `Stop` fires; a re-read about 2 s later catches it.
+- `usage.iterations` lists each model call of a response (`type: "message"`, or `"advisor_message"` with its `model`). The top-level numbers equal the sum of the `message` iterations only (checked on about 6,100 recorded responses), so advisor tokens are only in `iterations`. Picket sums every iteration. Iterations carry no thinking breakdown.
+

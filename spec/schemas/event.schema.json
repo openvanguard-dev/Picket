@@ -48,6 +48,27 @@
     "EventData": {
       "type": "object",
       "properties": {
+        "agentId": {
+          "description": "The subagent this event belongs to (subagent events, and tool events inside one).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agentTranscriptPath": {
+          "description": "On `subagent-finished`: the subagent's own transcript (Claude: JSONL).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agentType": {
+          "description": "The subagent's type, such as `general-purpose` or `Explore`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "message": {
           "type": [
             "string",
@@ -59,6 +80,16 @@
             "string",
             "null"
           ]
+        },
+        "runningAgents": {
+          "description": "On `turn-done`: ids of subagents still running in the background. Absent\nwhen the agent does not report it.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
         },
         "tool": {
           "type": [
@@ -91,7 +122,9 @@
         "tool-started",
         "tool-finished",
         "turn-done",
-        "notification"
+        "notification",
+        "subagent-started",
+        "subagent-finished"
       ]
     },
     "Session": {

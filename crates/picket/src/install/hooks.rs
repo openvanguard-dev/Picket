@@ -48,6 +48,9 @@ pub const CLAUDE: &[HookSpec] = &[
     spec("PreToolUse", Some("*"), QUESTION),
     spec("PostToolUse", Some("*"), NON_BLOCKING),
     spec("PermissionRequest", Some("*"), PERMISSION),
+    // Read-only insight: running subagents (spec/protocol.md §7).
+    spec("SubagentStart", None, NON_BLOCKING),
+    spec("SubagentStop", None, NON_BLOCKING),
 ];
 
 /// Hooks installed for Codex. Codex has no `Notification` event and no AskUserQuestion

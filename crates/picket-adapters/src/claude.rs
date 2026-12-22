@@ -1,6 +1,8 @@
-//! Claude Code adapter, verified against Claude Code 2.1.328.
+//! Claude Code adapter, verified against Claude Code 2.1.328 (subagent events and
+//! transcript usage: 2.1.353).
 //!
-//! Mapping: `spec/protocol.md` §7. Payloads: `tests/fixtures/claude/2.1.328/`.
+//! Mapping: `spec/protocol.md` §7. Payloads: `tests/fixtures/claude/2.1.328/` and
+//! `tests/fixtures/claude/2.1.353/`.
 //! Verified outputs: `tests/fixtures/claude/2.1.328/expected-output/`.
 //!
 //! Unverified parts are marked inline: `ExitPlanMode` → `plan`, the
@@ -18,6 +20,8 @@ use serde_json::{Value, json};
 
 use crate::common::{self, MAX_MESSAGE_CHARS, opt_string, req_str};
 use crate::{Adapter, AdapterError, HookContext, HookOutcome};
+
+pub mod usage;
 
 const AGENT: &str = "claude";
 const ASK_USER_QUESTION: &str = "AskUserQuestion";
@@ -56,12 +60,17 @@ impl Adapter for ClaudeAdapter {
             "PostToolUse" => EventKind::ToolFinished,
             "Notification" => EventKind::Notification,
             "Stop" => EventKind::TurnDone,
+            "SubagentStart" => EventKind::SubagentStarted,
+            "SubagentStop" => EventKind::SubagentFinished,
             _ => return Ok(HookOutcome::Ignore),
         };
 
         let session = common::session(AGENT, payload, ctx)?;
+        // Present on subagent events and on tool events fired inside a subagent (2.1.353).
         let mut data = EventData {
             transcript_path: opt_string(payload, "transcript_path"),
+            agent_id: opt_string(payload, "agent_id"),
+            agent_type: opt_string(payload, "agent_type"),
             ..EventData::default()
         };
         match kind {
@@ -79,6 +88,10 @@ impl Adapter for ClaudeAdapter {
             EventKind::TurnDone => {
                 data.message = opt_string(payload, "last_assistant_message")
                     .map(|m| common::truncate_chars(&m, MAX_MESSAGE_CHARS));
+                data.running_agents = running_agents(payload);
+            }
+            EventKind::SubagentFinished => {
+                data.agent_transcript_path = opt_string(payload, "agent_transcript_path");
             }
             _ => {}
         }
@@ -94,6 +107,22 @@ impl Adapter for ClaudeAdapter {
         };
         Some(out.to_string())
     }
+}
+
+/// Ids of background subagents still running, from `Stop`'s `background_tasks`
+/// (verified on 2.1.353). `None` when the field is missing.
+fn running_agents(payload: &Value) -> Option<Vec<String>> {
+    let tasks = payload.get("background_tasks")?.as_array()?;
+    Some(
+        tasks
+            .iter()
+            .filter(|t| {
+                t.get("type").and_then(Value::as_str) == Some("subagent")
+                    && t.get("status").and_then(Value::as_str) == Some("running")
+            })
+            .filter_map(|t| t.get("id").and_then(Value::as_str).map(str::to_owned))
+            .collect(),
+    )
 }
 
 /// `PermissionRequest` → `permission` (or `plan` for `ExitPlanMode`).

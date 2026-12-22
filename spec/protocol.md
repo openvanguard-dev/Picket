@@ -2,6 +2,9 @@
 
 Status: **frozen for v0.1 implementation** (2026-11-19). Changes need a version bump and a note in this file.
 
+Changes:
+- 2026-12-20, additive, before any release so still `picket/0.1`: event kinds `subagent-started` and `subagent-finished`; `event.data` fields `agentId`, `agentType`, `runningAgents` and `agentTranscriptPath`; and the optional `activity` on sessions (running subagents and token usage, read-only). New fields are optional, and the daemon does not send the new kinds as `event-added`, so older UIs keep working.
+
 Picket connects coding agents (Claude Code, Codex, …) to UIs through a local daemon. Agents talk to the daemon through short-lived **hook clients** (`picket hook <agent> <event>`). UIs and scripts are long-lived **subscriber clients** (the tray app, `picket ctl`).
 
 ## 1. Transport
@@ -38,13 +41,18 @@ Ts = "2026-11-19T10:15:30.123Z"     // RFC 3339 UTC
 | type | Sent by | Fields |
 |---|---|---|
 | `hello` | all | `protocol: "picket/0.1"`, `role: "hook" \| "ui" \| "ctl"`, `client: {name, version}` |
-| `event` | hook | `id`, `ts`, `session: Session`, `kind` (below), `title?`, `detail?`, `data?: {tool?, toolUseId?, toolInput?, message?, notificationType?}` |
+| `event` | hook | `id`, `ts`, `session: Session`, `kind` (below), `title?`, `detail?`, `data?: {tool?, toolUseId?, toolInput?, message?, notificationType?, transcriptPath?, agentId?, agentType?, runningAgents?, agentTranscriptPath?}` |
 | `request` | hook | `id` (requestId, UUID v4), `ts`, `session`, `kind: "permission" \| "question" \| "plan"`, `timeoutMs`, and one of `permission`, `question` or `plan` (below) |
 | `subscribe` | ui, ctl | none. The daemon answers with `snapshot`, then streams updates. |
 | `response` | ui, ctl | `requestId`, `decision: Decision` |
 | `list` | ctl | none. The daemon answers with `snapshot` once. |
 
-`event.kind`: `session-start` · `session-end` · `prompt-submitted` · `tool-started` · `tool-finished` · `turn-done` · `notification`.
+`event.kind`: `session-start` · `session-end` · `prompt-submitted` · `tool-started` · `tool-finished` · `turn-done` · `notification` · `subagent-started` · `subagent-finished`.
+
+Subagent fields of `event.data` (all optional):
+- `agentId`, `agentType`: the subagent the event belongs to. Set on `subagent-started` and `subagent-finished`, and on tool events that run inside a subagent.
+- `runningAgents`: on `turn-done`, the ids of subagents still running in the background. Absent means unknown.
+- `agentTranscriptPath`: on `subagent-finished`, the subagent's own transcript.
 
 ```jsonc
 permission = { "tool": "Bash", "input": { … raw tool input … }, "summary": "Run: python3 -c …" }
@@ -65,15 +73,32 @@ Decision =
 | `welcome` | all | `protocol`, `daemon: {version}` |
 | `decision` | the hook that sent the request | `requestId`, `decision` |
 | `cancel` | the hook that sent the request | `requestId`, `reason: "resolved-elsewhere" \| "timeout" \| "session-ended" \| "daemon-shutdown"` |
-| `snapshot` | ui, ctl | `sessions: [Session & {state, lastEventAt}]`, `pending: [request]` |
-| `session-updated` | subscribers | `session: Session & {state, lastEventAt}` |
+| `snapshot` | ui, ctl | `sessions: [Session & {state, lastEventAt, activity?}]`, `pending: [request]` |
+| `session-updated` | subscribers | `session: Session & {state, lastEventAt, activity?}` |
 | `request-added` | subscribers | `request` |
 | `request-resolved` | subscribers | `requestId`, `resolution: "allowed" \| "denied" \| "answered" \| "deferred" \| "cancelled"`, `reason?` |
-| `event-added` | subscribers | the `event` (used for notifications such as `turn-done`) |
+| `event-added` | subscribers | the `event` (used for notifications such as `turn-done`). Not sent for `subagent-started` or `subagent-finished`: those only change the session's `activity`. |
 | `ack` | sender of `response` | `requestId` |
 | `error` | any | `code`, `message`, `requestId?` |
 
 `error.code`: `version-mismatch` · `bad-message` · `unknown-request` · `already-resolved` · `internal`.
+
+**Session activity** (read-only insight; Picket never acts on it):
+```jsonc
+activity = {
+  "subagentsRunning": 2,          // subagents of this session running now
+  "tokens": {                     // optional: absent when the agent's usage can't be read
+    "input": 8,                   // uncached input tokens
+    "output": 577,                // output tokens, thinking included
+    "cacheRead": 96737,           // input tokens read from the prompt cache
+    "cacheWrite": 81277,          // input tokens written to the prompt cache
+    "thinking": 289               // the part of `output` spent on thinking
+  }
+}
+```
+- `activity` is absent while there is nothing to show. Token kinds are reported separately; a UI must not add them into one total.
+- The daemon keeps the set of running subagents per session: it adds an id on `subagent-started`, or on a tool event that carries an `agentId` it has not seen finish, and it removes the id on `subagent-finished`. On `turn-done` with `runningAgents`, it keeps only the listed ids, so background subagents still count after the turn ends.
+- Tokens come from the agent's transcript, read by the daemon on hook events (debounced) and summed across the session's transcript and its subagents' transcripts. Only agents with a readable transcript format report tokens; today that is Claude.
 
 ## 5. Rules
 1. **Fail open.** The hook prints nothing and exits 0 when the daemon is unreachable, on `cancel`, on `defer`, on timeout, or on any error. The agent's own terminal prompt is always the fallback. A hook never blocks longer than its request's `timeoutMs`.
@@ -90,7 +115,7 @@ Decision =
 6. **Resolution watcher (adapter capability).** An adapter may provide a watcher that detects terminal answers directly. Claude: the session transcript at `transcript_path` (JSONL) gets a `tool_result` entry with the pending `tool_use_id` (`is_error: true` for a rejection) as soon as the user answers in the terminal. The daemon tails the transcript while a request is pending and applies rule 5a. Without a watcher, a terminal "No" is only detected at the next turn-level event, a documented limitation.
 7. **Hook disconnect.** If a hook's connection closes before resolution, the request resolves as `cancelled`.
 8. **Concurrency.** Any number of hooks and sessions may be pending. Responses are routed only by `requestId`.
-9. **Privacy.** Payloads stay on the machine. The daemon keeps state in memory only, plus an optional debug log under `$PICKET_HOME/logs`, off by default.
+9. **Privacy.** Payloads stay on the machine. The daemon keeps state in memory only, plus an optional debug log under `$PICKET_HOME/logs`, off by default. Reading transcripts for token usage keeps only the counts.
 
 ## 6. Hook CLI contract
 `picket hook <agent> <AgentEventName>` reads the agent's hook JSON on stdin and **always exits 0**. It writes the agent-specific decision JSON to stdout only for `allow`, `deny` or `answer`.
@@ -105,13 +130,16 @@ Decision =
 | `PermissionRequest` | `request` permission (or `plan` when `tool_name == "ExitPlanMode"`, unverified) | allow → `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}`; deny → `…"decision":{"behavior":"deny","message":"…"}` |
 | `PostToolUse` | `event` tool-finished | none |
 | `Notification` | `event` notification (`notificationType`) | none (unverified payload) |
-| `Stop` | `event` turn-done (`message` = `last_assistant_message`) | none |
+| `Stop` | `event` turn-done (`message` = `last_assistant_message`; `runningAgents` = ids in `background_tasks` with `type: "subagent"` and `status: "running"`, verified on 2.1.353) | none |
+| `SubagentStart` / `SubagentStop` | `event` subagent-started / subagent-finished (`agentId`, `agentType`; `agentTranscriptPath` from `agent_transcript_path`), verified on 2.1.353 | none |
 
 Note: Claude's `PreToolUse` for AskUserQuestion is sent as a `request` but must not count as a newer event for rule 4.
 
+Tool hooks fired inside a subagent carry `agent_id` and `agent_type` (2.1.353); the adapter copies them to `agentId` and `agentType`. Token usage comes from `message.usage` on assistant lines of the transcript at `transcript_path` and of `<transcript without .jsonl>/subagents/agent-*.jsonl`. One response is written as several lines that share `message.id`, so usage is counted once per `message.id`. When `usage.iterations` is present (server-side sub-calls such as an advisor model), the top-level numbers cover only the agent's own iterations, so the daemon sums every iteration instead.
+
 ## 8. Capability matrix
-| Agent | Status events | Permission answer | Question answer | Plan answer | Verified |
-|---|---|---|---|---|---|
-| claude | yes | yes | yes (interactive only) | unverified | 2.1.328 |
-| codex | yes (hooks) | yes per docs (`PermissionRequest`) | n/a | n/a | not yet |
-| gemini, cursor, copilot, opencode | later | view-only | view-only | view-only | — |
+| Agent | Status events | Permission answer | Question answer | Plan answer | Subagents · tokens | Verified |
+|---|---|---|---|---|---|---|
+| claude | yes | yes | yes (interactive only) | unverified | yes · yes | 2.1.328 (subagents and tokens: 2.1.353) |
+| codex | yes (hooks) | yes per docs (`PermissionRequest`) | n/a | n/a | no · no (transcript is not a stable interface) | not yet |
+| gemini, cursor, copilot, opencode | later | view-only | view-only | view-only | — | — |

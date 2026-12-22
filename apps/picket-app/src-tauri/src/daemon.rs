@@ -205,15 +205,42 @@ pub fn demo_snapshot(now_ms: u64) -> Snapshot {
         6001,
     );
 
-    let view = |session: &Session, state, ms| SessionView {
+    let view = |session: &Session, state, ms, activity| SessionView {
         session: session.clone(),
         state,
         last_event_at: ago(ms),
+        activity,
+    };
+    // Read-only insight: Claude sessions report tokens; Codex shows subagents only.
+    let tokens = |input, output, cache_read, cache_write, thinking| {
+        Some(picket_protocol::TokenUsage {
+            input,
+            output,
+            cache_read,
+            cache_write,
+            thinking,
+        })
+    };
+    let activity = |subagents_running, tokens| {
+        Some(picket_protocol::Activity {
+            subagents_running,
+            tokens,
+        })
     };
     let sessions = vec![
-        view(&api, SessionState::NeedsPermission, 12_000),
-        view(&web, SessionState::Asking, 40_000),
-        view(&infra, SessionState::Working, 5_000),
+        view(
+            &api,
+            SessionState::NeedsPermission,
+            12_000,
+            activity(2, tokens(1_240, 18_420, 412_800, 96_350, 5_120)),
+        ),
+        view(
+            &web,
+            SessionState::Asking,
+            40_000,
+            activity(0, tokens(310, 6_880, 128_400, 41_200, 1_900)),
+        ),
+        view(&infra, SessionState::Working, 5_000, None),
     ];
 
     let option = |label: &str, description: &str| QuestionOption {

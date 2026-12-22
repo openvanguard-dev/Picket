@@ -1,8 +1,10 @@
 <!-- Live sessions grouped by agent, newest activity first. Row Pips stay still. -->
 <script lang="ts">
+  import { breakdown } from "../activity";
   import { agentProduct, ago, projectName, terminalName } from "../copy";
   import { sessionMood } from "../moods";
   import type { SessionView } from "../protocol";
+  import { settings } from "../settings";
   import Pip from "./Pip.svelte";
   import StateBadge from "./StateBadge.svelte";
 
@@ -30,11 +32,13 @@
       <ul>
         {#each g.list as s (s.agent + s.id)}
           {@const term = terminalName(s)}
+          {@const usage = breakdown(s, $settings.usage)}
           <li class="row" data-session-id={s.id}>
             <Pip mood={sessionMood(s.state)} size={32} still />
             <div class="grow">
               <span class="project">{projectName(s)}</span>
               <span class="caption muted">{[s.branch, term, ago(s.lastEventAt, now)].filter(Boolean).join(" · ")}</span>
+              {#if usage.length}<span class="caption muted usage" data-testid="session-usage">{usage.join(" · ")}</span>{/if}
             </div>
             <StateBadge mood={sessionMood(s.state)} />
           </li>
@@ -88,6 +92,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .usage {
+    font-variant-numeric: tabular-nums;
   }
   .grow .caption {
     overflow: hidden;

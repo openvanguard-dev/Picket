@@ -20,6 +20,16 @@ pub fn fixture(name: &str) -> Value {
     serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap()
 }
 
+/// Loads a Claude 2.1.353 fixture (subagent events).
+pub fn fixture_353(name: &str) -> Value {
+    serde_json::from_str(&std::fs::read_to_string(fixtures_353().join(name)).unwrap()).unwrap()
+}
+
+/// The Claude 2.1.353 fixture directory (also holds recorded transcripts).
+pub fn fixtures_353() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/claude/2.1.353")
+}
+
 /// An isolated Picket home with a short socket path (macOS caps it at 104 bytes).
 pub struct Env {
     pub dir: tempfile::TempDir,

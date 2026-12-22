@@ -305,6 +305,32 @@
     }
   ],
   "$defs": {
+    "Activity": {
+      "description": "What a session is doing besides its state: subagents and token usage.\nDisplay only; Picket never acts on these numbers.",
+      "type": "object",
+      "properties": {
+        "subagentsRunning": {
+          "description": "Subagents of this session that are running now.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "tokens": {
+          "description": "Token usage of the session and all its subagents. Absent when the agent\ndoes not expose usage Picket can read.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenUsage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "subagentsRunning"
+      ]
+    },
     "CancelReason": {
       "type": "string",
       "enum": [
@@ -467,6 +493,27 @@
     "EventData": {
       "type": "object",
       "properties": {
+        "agentId": {
+          "description": "The subagent this event belongs to (subagent events, and tool events inside one).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agentTranscriptPath": {
+          "description": "On `subagent-finished`: the subagent's own transcript (Claude: JSONL).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agentType": {
+          "description": "The subagent's type, such as `general-purpose` or `Explore`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "message": {
           "type": [
             "string",
@@ -478,6 +525,16 @@
             "string",
             "null"
           ]
+        },
+        "runningAgents": {
+          "description": "On `turn-done`: ids of subagents still running in the background. Absent\nwhen the agent does not report it.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
         },
         "tool": {
           "type": [
@@ -510,7 +567,9 @@
         "tool-started",
         "tool-finished",
         "turn-done",
-        "notification"
+        "notification",
+        "subagent-started",
+        "subagent-finished"
       ]
     },
     "Permission": {
@@ -755,6 +814,17 @@
       "description": "An agent session, keyed by `(agent, id)`.",
       "type": "object",
       "properties": {
+        "activity": {
+          "description": "Read-only insight: running subagents and token usage, when known.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Activity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "agent": {
           "type": "string"
         },
@@ -825,6 +895,49 @@
           ]
         }
       }
+    },
+    "TokenUsage": {
+      "description": "Token counts summed over every model response of a session, each kind separately.",
+      "type": "object",
+      "properties": {
+        "cacheRead": {
+          "description": "Input tokens read from the prompt cache.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "cacheWrite": {
+          "description": "Input tokens written to the prompt cache.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "input": {
+          "description": "Uncached input tokens.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "output": {
+          "description": "Output tokens, thinking included.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "thinking": {
+          "description": "The part of `output` spent on thinking.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "input",
+        "output",
+        "cacheRead",
+        "cacheWrite",
+        "thinking"
+      ]
     }
   }
 }

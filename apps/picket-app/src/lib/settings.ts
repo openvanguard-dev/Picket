@@ -12,6 +12,8 @@ export type Animation = "lively" | "calm" | "still";
 export type Talk = "quiet" | "chatty";
 export type PipSize = "s" | "m" | "l";
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
+/** What Pip shows about running subagents and token usage (read-only insight). */
+export type UsageDisplay = "both" | "tokens" | "agents" | "off";
 
 export interface Settings {
   style: Style;
@@ -32,6 +34,8 @@ export interface Settings {
   /** Keep Picket's windows out of screen sharing and screenshots. */
   hideFromCapture: boolean;
   sounds: boolean;
+  /** Subagents and token usage on Pip and in the sessions list. */
+  usage: UsageDisplay;
 }
 
 export const MIN_OPACITY = 60;
@@ -50,6 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   frosted: true,
   hideFromCapture: true,
   sounds: false,
+  usage: "both",
 };
 
 /** Pip's drawn size in points for each size setting (matches settings.rs). */
@@ -135,6 +140,7 @@ export function normalize(input: Partial<Record<keyof Settings, unknown>>): Sett
     frosted: typeof input.frosted === "boolean" ? input.frosted : d.frosted,
     hideFromCapture: typeof input.hideFromCapture === "boolean" ? input.hideFromCapture : d.hideFromCapture,
     sounds: typeof input.sounds === "boolean" ? input.sounds : d.sounds,
+    usage: pick(input.usage, ["both", "tokens", "agents", "off"], d.usage),
   };
 }
 

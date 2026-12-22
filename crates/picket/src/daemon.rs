@@ -5,7 +5,7 @@
 //! Each connection has a writer task fed by an unbounded channel, so sending
 //! to any client is a non-blocking `tx.send`.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -13,14 +13,15 @@ use std::time::Duration;
 
 use picket_ipc::{Connection, Listener};
 use picket_protocol::{
-    CancelReason, DaemonInfo, Decision, ErrorCode, Event, EventKind, Message, PROTOCOL, Request,
-    RequestKind, Resolution, Role, Session, SessionState, SessionView, is_compatible,
+    Activity, CancelReason, DaemonInfo, Decision, ErrorCode, Event, EventKind, Message, PROTOCOL,
+    Request, RequestKind, Resolution, Role, Session, SessionState, SessionView, TokenUsage,
+    is_compatible,
 };
 use serde_json::Value;
 use tokio::sync::mpsc;
 use tokio::task::AbortHandle;
 
-use crate::agent;
+use crate::agent::{self, UsageTally};
 
 /// How often the resolution watcher re-reads a Claude transcript.
 const WATCH_INTERVAL: Duration = Duration::from_millis(500);
@@ -28,6 +29,13 @@ const WATCH_INTERVAL: Duration = Duration::from_millis(500);
 const RESOLVED_MEMORY: usize = 4096;
 /// Unfinished `tool-started` events remembered per session for pairing.
 const TOOL_STARTS_PER_SESSION: usize = 64;
+/// Least time between two transcript reads of one session's usage.
+const USAGE_DEBOUNCE: Duration = Duration::from_millis(750);
+/// After a turn or subagent ends, read usage once more after this delay to catch
+/// lines written after the hook fired.
+const USAGE_SETTLE: Duration = Duration::from_secs(2);
+/// Finished subagent ids remembered per session, so late tool events don't revive them.
+const FINISHED_AGENTS_PER_SESSION: usize = 1024;
 
 type Tx = mpsc::UnboundedSender<Message>;
 type SessionKey = (String, String);
@@ -174,6 +182,29 @@ struct SessionEntry {
     /// State from the last activity event; pending requests override it.
     base: SessionState,
     last_event_at: String,
+    /// Running subagents: id → type. Read-only insight.
+    subagents: BTreeMap<String, Option<String>>,
+    /// Subagents that finished; their late tool events must not count them again.
+    finished_agents: HashSet<String>,
+    /// Token usage read from the transcripts, when the agent exposes it.
+    usage: Option<TokenUsage>,
+}
+
+/// What a session's usage worker should do next.
+#[derive(Debug)]
+enum UsageKick {
+    /// Read new transcript lines.
+    Refresh,
+    /// Read now, and once more after [`USAGE_SETTLE`].
+    Settle,
+    /// Also read this transcript (a subagent's), then read.
+    Track(PathBuf),
+}
+
+/// A per-session task that tallies token usage from the agent's transcripts.
+struct UsageWorker {
+    kick: mpsc::UnboundedSender<UsageKick>,
+    task: AbortHandle,
 }
 
 struct Pending {
@@ -206,6 +237,7 @@ struct State {
     resolved: VecDeque<String>,
     subscribers: HashMap<u64, Subscriber>,
     tool_starts: HashMap<SessionKey, VecDeque<ToolStart>>,
+    usage_workers: HashMap<SessionKey, UsageWorker>,
     shutting_down: bool,
 }
 
@@ -273,8 +305,12 @@ impl Daemon {
         let key = st.upsert_session(&ev.session, &ev.ts);
         let data = ev.data.clone().unwrap_or_default();
         tracing::debug!(session = %key.1, kind = ?ev.kind, "event");
+        self.track_subagents(&mut st, &key, ev.kind, &data);
+        self.kick_usage(&mut st, &key, ev.kind, &data);
         let base = match ev.kind {
             EventKind::SessionStart => Some(SessionState::Idle),
+            // Subagents show in the session's activity, not its state.
+            EventKind::SubagentStarted | EventKind::SubagentFinished => None,
             EventKind::ToolStarted => {
                 if let (Some(tool), Some(id)) = (data.tool.clone(), data.tool_use_id.clone()) {
                     let input = data.tool_input.clone().unwrap_or(Value::Null);
@@ -331,10 +367,156 @@ impl Daemon {
         {
             entry.base = b;
         }
-        st.broadcast(&Message::EventAdded { event: ev.clone() });
+        // Subagent events only change the session's activity. They are not sent as
+        // `event-added`, so clients built before these kinds existed keep decoding.
+        if !matches!(
+            ev.kind,
+            EventKind::SubagentStarted | EventKind::SubagentFinished
+        ) {
+            st.broadcast(&Message::EventAdded { event: ev.clone() });
+        }
         st.broadcast_session(&key);
         if ev.kind == EventKind::SessionEnd {
             st.sessions.remove(&key);
+            if let Some(w) = st.usage_workers.remove(&key) {
+                w.task.abort();
+            }
+        }
+    }
+
+    /// Keeps the set of running subagents of a session (read-only insight).
+    fn track_subagents(
+        &self,
+        st: &mut State,
+        key: &SessionKey,
+        kind: EventKind,
+        data: &picket_protocol::EventData,
+    ) {
+        let Some(entry) = st.sessions.get_mut(key) else {
+            return;
+        };
+        match (kind, &data.agent_id) {
+            (EventKind::SubagentFinished, Some(id)) => {
+                entry.subagents.remove(id);
+                if entry.finished_agents.len() >= FINISHED_AGENTS_PER_SESSION {
+                    entry.finished_agents.clear();
+                }
+                entry.finished_agents.insert(id.clone());
+            }
+            // A start, or a tool call inside a subagent the daemon has not seen start
+            // (it started before the daemon did).
+            (
+                EventKind::SubagentStarted | EventKind::ToolStarted | EventKind::ToolFinished,
+                Some(id),
+            ) if !entry.finished_agents.contains(id) => {
+                let ty = entry.subagents.entry(id.clone()).or_default();
+                if data.agent_type.is_some() {
+                    ty.clone_from(&data.agent_type);
+                }
+            }
+            // The agent reports which background subagents still run when a turn ends.
+            (EventKind::TurnDone, _) => {
+                if let Some(running) = &data.running_agents {
+                    entry.subagents.retain(|id, _| running.contains(id));
+                    for id in running {
+                        if !entry.finished_agents.contains(id) {
+                            entry.subagents.entry(id.clone()).or_default();
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Starts or nudges the session's usage worker. Only Claude transcripts are read:
+    /// other agents' formats are not a stable interface, so they show no tokens.
+    fn kick_usage(
+        self: &Arc<Self>,
+        st: &mut State,
+        key: &SessionKey,
+        kind: EventKind,
+        data: &picket_protocol::EventData,
+    ) {
+        if key.0 != "claude" || kind == EventKind::SessionEnd {
+            return;
+        }
+        let Some(main) = data.transcript_path.as_deref() else {
+            return;
+        };
+        if !st.usage_workers.contains_key(key) {
+            let worker = self.spawn_usage_worker(key.clone(), PathBuf::from(main));
+            st.usage_workers.insert(key.clone(), worker);
+        }
+        let Some(w) = st.usage_workers.get(key) else {
+            return;
+        };
+        if let Some(path) = &data.agent_transcript_path {
+            let _ = w.kick.send(UsageKick::Track(PathBuf::from(path)));
+        }
+        let _ = w.kick.send(match kind {
+            EventKind::TurnDone | EventKind::SubagentFinished => UsageKick::Settle,
+            _ => UsageKick::Refresh,
+        });
+    }
+
+    fn spawn_usage_worker(self: &Arc<Self>, key: SessionKey, main: PathBuf) -> UsageWorker {
+        let (kick, mut rx) = mpsc::unbounded_channel::<UsageKick>();
+        let me = self.clone();
+        let task = tokio::spawn(async move {
+            let mut tally = Some(UsageTally::new(main));
+            let mut settle_at: Option<tokio::time::Instant> = None;
+            loop {
+                let next = match settle_at {
+                    Some(at) => tokio::select! {
+                        k = rx.recv() => k,
+                        () = tokio::time::sleep_until(at) => {
+                            settle_at = None;
+                            Some(UsageKick::Refresh)
+                        }
+                    },
+                    None => rx.recv().await,
+                };
+                let Some(first) = next else { return };
+                // Take everything queued, so a burst of hook events costs one read.
+                let mut kicks = vec![first];
+                while let Ok(k) = rx.try_recv() {
+                    kicks.push(k);
+                }
+                let Some(mut t) = tally.take() else { return };
+                for k in kicks {
+                    match k {
+                        UsageKick::Track(p) => t.track(p),
+                        UsageKick::Settle => {
+                            settle_at = Some(tokio::time::Instant::now() + USAGE_SETTLE);
+                        }
+                        UsageKick::Refresh => {}
+                    }
+                }
+                let Ok((t, result)) = tokio::task::spawn_blocking(move || {
+                    let r = t.refresh();
+                    (t, r)
+                })
+                .await
+                else {
+                    return;
+                };
+                match result {
+                    Ok(true) => {
+                        if let Some(total) = t.total() {
+                            me.lock().set_usage(&key, total);
+                        }
+                    }
+                    Ok(false) => {}
+                    Err(e) => tracing::debug!(session = %key.1, error = %e, "usage read failed"),
+                }
+                tally = Some(t);
+                tokio::time::sleep(USAGE_DEBOUNCE).await;
+            }
+        });
+        UsageWorker {
+            kick,
+            task: task.abort_handle(),
         }
     }
 
@@ -578,6 +760,9 @@ impl Daemon {
             st.resolve(&id, Outcome::Cancelled(CancelReason::DaemonShutdown));
         }
         st.subscribers.clear();
+        for (_, w) in st.usage_workers.drain() {
+            w.task.abort();
+        }
     }
 }
 
@@ -595,6 +780,9 @@ impl State {
                 session: s.clone(),
                 base: SessionState::Idle,
                 last_event_at: ts.to_owned(),
+                subagents: BTreeMap::new(),
+                finished_agents: HashSet::new(),
+                usage: None,
             });
         let cur = &mut entry.session;
         if !s.cwd.is_empty() {
@@ -631,11 +819,28 @@ impl State {
             })
             .max_by_key(|(rank, _)| *rank)
             .map(|(_, s)| s);
+        let activity = (!e.subagents.is_empty() || e.usage.is_some()).then(|| Activity {
+            subagents_running: u32::try_from(e.subagents.len()).unwrap_or(u32::MAX),
+            tokens: e.usage,
+        });
         Some(SessionView {
             session: e.session.clone(),
             state: pending_state.unwrap_or(e.base),
             last_event_at: e.last_event_at.clone(),
+            activity,
         })
+    }
+
+    /// Records new token totals for a live session and tells subscribers.
+    fn set_usage(&mut self, key: &SessionKey, total: TokenUsage) {
+        let Some(e) = self.sessions.get_mut(key) else {
+            return;
+        };
+        if e.usage == Some(total) {
+            return;
+        }
+        e.usage = Some(total);
+        self.broadcast_session(key);
     }
 
     fn snapshot(&self) -> Message {
@@ -937,6 +1142,149 @@ mod tests {
         ));
         d.disconnected(1);
         assert!(d.lock().pending.is_empty());
+    }
+
+    fn agent_event(sid: &str, kind: EventKind, agent: Option<&str>) -> Event {
+        event(
+            sid,
+            kind,
+            Some(EventData {
+                agent_id: agent.map(str::to_owned),
+                agent_type: agent.map(|_| "general-purpose".to_owned()),
+                tool: Some("Bash".into()),
+                ..Default::default()
+            }),
+        )
+    }
+
+    fn activity(d: &Daemon, sid: &str) -> Option<Activity> {
+        d.lock()
+            .view(&("claude".into(), sid.into()))
+            .unwrap()
+            .activity
+    }
+
+    #[tokio::test]
+    async fn subagents_are_tracked_per_session() {
+        let d = Daemon::new();
+        let (utx, mut urx) = mpsc::unbounded_channel();
+        d.handle(9, &Role::Ui, &utx, Message::Subscribe);
+        d.on_event(event("s", EventKind::SessionStart, None));
+        assert_eq!(activity(&d, "s"), None);
+
+        d.on_event(agent_event("s", EventKind::SubagentStarted, Some("a1")));
+        d.on_event(agent_event("s", EventKind::SubagentStarted, Some("a2")));
+        // A tool call inside a running subagent does not count it twice.
+        d.on_event(agent_event("s", EventKind::ToolStarted, Some("a1")));
+        assert_eq!(activity(&d, "s").unwrap().subagents_running, 2);
+        assert_eq!(activity(&d, "s").unwrap().tokens, None);
+
+        // Subagent kinds update the session but are not sent as event-added.
+        let msgs = drain(&mut urx);
+        assert!(msgs.iter().any(|m| matches!(m,
+            Message::SessionUpdated { session } if session.activity.as_ref().is_some_and(|a| a.subagents_running == 2))));
+        assert!(!msgs.iter().any(|m| matches!(m,
+            Message::EventAdded { event } if event.kind == EventKind::SubagentStarted)));
+
+        // A late tool event of a finished subagent (SubagentHandback) does not revive it.
+        d.on_event(agent_event("s", EventKind::SubagentFinished, Some("a1")));
+        d.on_event(agent_event("s", EventKind::ToolFinished, Some("a1")));
+        assert_eq!(activity(&d, "s").unwrap().subagents_running, 1);
+
+        // Turn end: keep only the background subagents the agent says still run.
+        let mut done = event("s", EventKind::TurnDone, None);
+        done.data = Some(EventData {
+            running_agents: Some(vec!["a2".into(), "bg".into()]),
+            ..Default::default()
+        });
+        d.on_event(done);
+        let a = activity(&d, "s").unwrap();
+        assert_eq!(a.subagents_running, 2);
+        // A turn end that reports nothing leaves the set alone.
+        d.on_event(event("s", EventKind::TurnDone, None));
+        assert_eq!(activity(&d, "s").unwrap().subagents_running, 2);
+        // An empty list clears it; no activity is left to show.
+        let mut done = event("s", EventKind::TurnDone, None);
+        done.data = Some(EventData {
+            running_agents: Some(vec![]),
+            ..Default::default()
+        });
+        d.on_event(done);
+        assert_eq!(activity(&d, "s"), None);
+        // A subagent first seen through a tool event (started before the daemon) counts.
+        d.on_event(agent_event("t", EventKind::ToolStarted, Some("early")));
+        assert_eq!(activity(&d, "t").unwrap().subagents_running, 1);
+    }
+
+    #[tokio::test]
+    async fn usage_is_read_from_claude_transcripts() {
+        let dir = tempfile::tempdir().unwrap();
+        let main = dir.path().join("S.jsonl");
+        let line = |id: &str, out: u64| {
+            format!(
+                r#"{{"type":"assistant","message":{{"id":"{id}","usage":{{"input_tokens":3,"output_tokens":{out},"cache_read_input_tokens":100,"cache_creation_input_tokens":50}}}}}}"#
+            ) + "\n"
+        };
+        std::fs::write(&main, line("m1", 10) + &line("m1", 10)).unwrap();
+        let sub = dir.path().join("S").join("subagents");
+        std::fs::create_dir_all(&sub).unwrap();
+        std::fs::write(sub.join("agent-x.jsonl"), line("m2", 5)).unwrap();
+
+        let d = Daemon::new();
+        let with_transcript = |kind| {
+            let mut ev = event("s", kind, None);
+            ev.data = Some(EventData {
+                transcript_path: Some(main.to_str().unwrap().into()),
+                ..Default::default()
+            });
+            ev
+        };
+        d.on_event(with_transcript(EventKind::PromptSubmitted));
+        let tokens = wait_for_tokens(&d, |t| t.output == 15).await;
+        assert_eq!(
+            tokens,
+            TokenUsage {
+                input: 6,
+                output: 15,
+                cache_read: 200,
+                cache_write: 100,
+                thinking: 0
+            }
+        );
+
+        // New lines are picked up on the next event.
+        {
+            use std::io::Write as _;
+            let mut f = std::fs::OpenOptions::new()
+                .append(true)
+                .open(&main)
+                .unwrap();
+            f.write_all(line("m3", 7).as_bytes()).unwrap();
+        }
+        d.on_event(with_transcript(EventKind::ToolFinished));
+        wait_for_tokens(&d, |t| t.output == 22).await;
+
+        // Ending the session stops its worker.
+        d.on_event(with_transcript(EventKind::SessionEnd));
+        assert!(d.lock().usage_workers.is_empty());
+
+        // Other agents show no tokens: their transcripts are not a stable interface.
+        let mut ev = with_transcript(EventKind::PromptSubmitted);
+        ev.session.agent = "codex".into();
+        d.on_event(ev);
+        assert!(d.lock().usage_workers.is_empty());
+    }
+
+    async fn wait_for_tokens(d: &Daemon, ok: impl Fn(&TokenUsage) -> bool) -> TokenUsage {
+        for _ in 0..100 {
+            if let Some(t) = activity(d, "s").and_then(|a| a.tokens)
+                && ok(&t)
+            {
+                return t;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        panic!("tokens never arrived: {:?}", activity(d, "s"));
     }
 
     fn question(id: &str) -> Request {

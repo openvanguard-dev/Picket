@@ -44,6 +44,12 @@ describe("settings", () => {
     expect(normalize({ opacity: 250 }).opacity).toBe(100);
   });
 
+  it("shows usage on Pip by default and accepts only known choices", () => {
+    expect(DEFAULT_SETTINGS.usage).toBe("both");
+    expect(normalize({ usage: "agents" }).usage).toBe("agents");
+    expect(normalize({ usage: "cost" as never }).usage).toBe("both");
+  });
+
   it("defaults to the meerkat in Night Watch and rejects unknown characters and themes", () => {
     expect([DEFAULT_SETTINGS.character, DEFAULT_SETTINGS.theme]).toEqual(["meerkat", "nightwatch"]);
     const s = normalize({ character: "robot" as never, theme: "neon" as never, skin: "scout" });

@@ -144,6 +144,33 @@ describe("Companion Pip", () => {
     expect(host.openMenu).toHaveBeenCalled();
   });
 
+  it("shows subagents and output tokens on Pip, and the full breakdown on poke", async () => {
+    const api = {
+      ...view("api-service", "working"),
+      activity: {
+        subagentsRunning: 2,
+        tokens: { input: 1_240, output: 18_420, cacheRead: 412_800, cacheWrite: 96_350, thinking: 5_120 },
+      },
+    };
+    const infra = { ...view("infra", "working", "codex"), activity: { subagentsRunning: 1 } };
+    const { transport } = await renderCompanion({ sessions: [api, infra], pending: [] });
+    // One combined badge with a text label: Pip is never the only signal.
+    expect(await screen.findByText("3 agents · 18.4k out")).toBeInTheDocument();
+    const pip = screen.getByRole("button", { name: /3 subagents running, 18,420 output tokens/ });
+    await fireEvent.click(pip);
+    expect(
+      await screen.findByText("2 subagents · in 1.2k · out 18.4k (thinking 5.1k) · cache read 413k · cache write 96.3k"),
+    ).toBeInTheDocument();
+    // Codex reports no tokens: only its subagents show.
+    expect(screen.getByText("1 subagent")).toBeInTheDocument();
+
+    // Live updates move the badge; the setting can turn it off.
+    transport.emit({ type: "session-updated", session: { ...api, activity: { subagentsRunning: 0, tokens: api.activity.tokens } } });
+    expect(await screen.findByText("1 agent · 18.4k out")).toBeInTheDocument();
+    await updateSettings({ usage: "off" });
+    await waitFor(() => expect(screen.queryByText("1 agent · 18.4k out")).toBeNull());
+  });
+
   it("drags instead of poking when the pointer moves", async () => {
     const { host } = await renderCompanion({ sessions: [], pending: [] });
     const pip = screen.getByRole("button", { name: /^Pip:/ });

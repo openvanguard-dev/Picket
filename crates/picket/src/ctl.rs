@@ -90,12 +90,13 @@ pub async fn list(socket: &Path, json: bool) -> anyhow::Result<()> {
         let state = serde_json::to_value(s.state)?;
         writeln!(
             out,
-            "  {:<8} {:<38} {:<18} {:<17} {}",
+            "  {:<8} {:<38} {:<18} {:<17} {}{}",
             s.session.agent,
             s.session.id,
             s.session.project.as_deref().unwrap_or("-"),
             state.as_str().unwrap_or("?"),
-            s.last_event_at
+            s.last_event_at,
+            s.activity.as_ref().map(activity).unwrap_or_default()
         )?;
     }
     writeln!(out, "PENDING ({})", pending.len())?;
@@ -112,6 +113,26 @@ pub async fn list(socket: &Path, json: bool) -> anyhow::Result<()> {
         )?;
     }
     Ok(())
+}
+
+/// `  2 subagents · tokens in 8 out 577 (thinking 289) cache read 96737 write 81277`
+fn activity(a: &picket_protocol::Activity) -> String {
+    let mut parts = Vec::new();
+    if a.subagents_running > 0 {
+        let n = a.subagents_running;
+        parts.push(format!("{n} subagent{}", if n == 1 { "" } else { "s" }));
+    }
+    if let Some(t) = &a.tokens {
+        parts.push(format!(
+            "tokens in {} out {} (thinking {}) cache read {} write {}",
+            t.input, t.output, t.thinking, t.cache_read, t.cache_write
+        ));
+    }
+    if parts.is_empty() {
+        String::new()
+    } else {
+        format!("  {}", parts.join(" · "))
+    }
 }
 
 fn describe(r: &Request) -> String {

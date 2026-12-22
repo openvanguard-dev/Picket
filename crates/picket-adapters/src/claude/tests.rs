@@ -203,6 +203,74 @@ fn notification_maps_type_and_message() {
     );
 }
 
+// ---- subagents (2.1.353) ----
+
+const FIXTURES_353: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/claude/2.1.353"
+);
+
+fn parse_353(name: &str) -> picket_protocol::Event {
+    let path = PathBuf::from(FIXTURES_353).join(name);
+    let payload: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let event_name = payload["hook_event_name"].as_str().unwrap().to_owned();
+    match ClaudeAdapter.parse(&event_name, &payload, &ctx()).unwrap() {
+        HookOutcome::Event(ev) => ev,
+        other => panic!("{name}: {other:?}"),
+    }
+}
+
+#[test]
+fn subagent_start_and_stop() {
+    let start = parse_353("subagent-start.json");
+    assert_eq!(start.kind, EventKind::SubagentStarted);
+    let d = start.data.unwrap();
+    assert_eq!(d.agent_id.as_deref(), Some("abadb15c98a28235c"));
+    assert_eq!(d.agent_type.as_deref(), Some("general-purpose"));
+
+    let stop = parse_353("subagent-stop.json");
+    assert_eq!(stop.kind, EventKind::SubagentFinished);
+    let d = stop.data.unwrap();
+    assert_eq!(d.agent_id.as_deref(), Some("abadb15c98a28235c"));
+    assert!(
+        d.agent_transcript_path
+            .unwrap()
+            .ends_with("/SESSION/subagents/agent-abadb15c98a28235c.jsonl")
+    );
+}
+
+#[test]
+fn tool_events_inside_a_subagent_carry_its_id() {
+    let ev = parse_353("pre-tool-use-in-subagent.json");
+    assert_eq!(ev.kind, EventKind::ToolStarted);
+    let d = ev.data.unwrap();
+    assert_eq!(d.tool.as_deref(), Some("Bash"));
+    assert_eq!(d.agent_id.as_deref(), Some("abadb15c98a28235c"));
+    // The parent's own Agent tool call has no agent id.
+    let parent = parse_353("post-tool-use-agent.json");
+    assert_eq!(parent.data.unwrap().agent_id, None);
+}
+
+#[test]
+fn stop_lists_running_background_subagents() {
+    let ev = parse_353("stop-background-subagent.json");
+    assert_eq!(ev.kind, EventKind::TurnDone);
+    assert_eq!(
+        ev.data.unwrap().running_agents,
+        Some(vec!["ac9ce53ae6366621d".to_owned()])
+    );
+    // 2.1.328's Stop has an empty list; a payload without the field reports nothing.
+    let HookOutcome::Event(old) = parse_fixture("stop.json") else {
+        panic!()
+    };
+    assert_eq!(old.data.unwrap().running_agents, Some(vec![]));
+    let bare = json!({"session_id": "s", "cwd": "/x", "hook_event_name": "Stop"});
+    let HookOutcome::Event(ev) = ClaudeAdapter.parse("Stop", &bare, &ctx()).unwrap() else {
+        panic!()
+    };
+    assert_eq!(ev.data.unwrap().running_agents, None);
+}
+
 #[test]
 fn unknown_event_is_ignored() {
     let payload = json!({"session_id": "s", "cwd": "/x"});
