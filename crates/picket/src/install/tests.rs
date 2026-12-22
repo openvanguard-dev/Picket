@@ -117,7 +117,14 @@ fn f10_claude_install_uninstall_round_trip() {
 
     let v = read_value(&path);
     let cmd = |e: &str| format!("\"{BIN}\" hook claude {e}");
-    for e in ["SessionStart", "SessionEnd", "UserPromptSubmit", "Stop"] {
+    for e in [
+        "SessionStart",
+        "SessionEnd",
+        "UserPromptSubmit",
+        "Stop",
+        "SubagentStart",
+        "SubagentStop",
+    ] {
         assert_eq!(
             picket_groups(&v, "claude", e),
             vec![(None, cmd(e), 10)],
@@ -391,7 +398,7 @@ fn doctor_reports_status_and_warnings() {
 
     run_at(Action::Install, Agent::Claude, &claude, false);
     let r = doctor::report(Ok(BIN.into()), Ok(&claude), Ok(&codex));
-    assert!(r.contains("claude hooks: installed (8 entries)"), "{r}");
+    assert!(r.contains("claude hooks: installed (10 entries)"), "{r}");
     assert!(!r.contains("does not run this picket binary"));
 
     // Remove the PreToolUse group by hand: reported as missing.

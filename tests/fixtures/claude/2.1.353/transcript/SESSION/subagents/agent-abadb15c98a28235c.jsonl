@@ -1,0 +1,7 @@
+{"type": "user", "isSidechain": true, "message": {"role": "user", "content": "\u2026"}}
+{"type": "user", "isSidechain": true, "message": {"role": "user", "content": "\u2026"}}
+{"type": "assistant", "isSidechain": true, "requestId": "req_TYocwt", "message": {"id": "msg_011CiD39eifTVzSKbmTYocwt", "model": "claude-haiku-5-5", "role": "assistant", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 36001, "cache_read_input_tokens": 0, "output_tokens": 76, "output_tokens_details": {"thinking_tokens": 0}}}}
+{"type": "user", "isSidechain": true, "message": {"role": "user", "content": "\u2026"}}
+{"type": "assistant", "isSidechain": true, "requestId": "req_WNaZWG", "message": {"id": "msg_011CiD39wRWECGMsoFWNaZWG", "model": "claude-haiku-5-5", "role": "assistant", "content": [{"type": "thinking"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 7380, "cache_read_input_tokens": 36001, "output_tokens": 120, "output_tokens_details": {"thinking_tokens": 67}}}}
+{"type": "assistant", "isSidechain": true, "requestId": "req_WNaZWG", "message": {"id": "msg_011CiD39wRWECGMsoFWNaZWG", "model": "claude-haiku-5-5", "role": "assistant", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 7380, "cache_read_input_tokens": 36001, "output_tokens": 120, "output_tokens_details": {"thinking_tokens": 67}}}}
+{"type": "user", "isSidechain": true, "message": {"role": "user", "content": "\u2026"}}

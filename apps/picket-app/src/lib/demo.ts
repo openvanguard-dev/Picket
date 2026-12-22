@@ -1,6 +1,7 @@
 // Scripted demo data, mirrored by the Rust MockDaemonClient (src-tauri/src/daemon.rs).
-// 3 sessions across 2 agents: api-service (Claude, needs permission for a Bash command),
-// web-app (Claude, asking a question) and infra (Codex, working).
+// 3 sessions across 2 agents: api-service (Claude, needs permission for a Bash command,
+// two subagents running), web-app (Claude, asking a question) and infra (Codex, working;
+// no token usage, as Codex does not report it).
 import type { Request, SessionView, Snapshot } from "./protocol";
 
 const iso = (now: number, agoMs: number) => new Date(now - agoMs).toISOString();
@@ -32,8 +33,24 @@ export function demoSnapshot(now: number = Date.now()): Snapshot {
   };
 
   const sessions: SessionView[] = [
-    { ...api, state: "needs-permission", lastEventAt: iso(now, 12_000) },
-    { ...web, state: "asking", lastEventAt: iso(now, 40_000) },
+    {
+      ...api,
+      state: "needs-permission",
+      lastEventAt: iso(now, 12_000),
+      activity: {
+        subagentsRunning: 2,
+        tokens: { input: 1_240, output: 18_420, cacheRead: 412_800, cacheWrite: 96_350, thinking: 5_120 },
+      },
+    },
+    {
+      ...web,
+      state: "asking",
+      lastEventAt: iso(now, 40_000),
+      activity: {
+        subagentsRunning: 0,
+        tokens: { input: 310, output: 6_880, cacheRead: 128_400, cacheWrite: 41_200, thinking: 1_900 },
+      },
+    },
     { ...infra, state: "working", lastEventAt: iso(now, 5_000) },
   ];
 

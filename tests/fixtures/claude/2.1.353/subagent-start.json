@@ -1,0 +1,9 @@
+{
+  "session_id": "ff2a135c-51e2-49c8-a019-49e9226e3cd8",
+  "transcript_path": "/home/user/.claude/projects/tmp-picket-fixture-proj/SESSION.jsonl",
+  "cwd": "/tmp/picket-fixture/proj",
+  "prompt_id": "979bb450-f2ec-41c9-a36a-4f1f9879ec58",
+  "agent_id": "abadb15c98a28235c",
+  "agent_type": "general-purpose",
+  "hook_event_name": "SubagentStart"
+}

@@ -1,10 +1,13 @@
 //! Facade over the agent adapters in `picket-adapters`.
 //!
 //! The rest of the binary only calls [`parse_hook`], [`render`] and
-//! [`transcript_has_result`], plus the [`HookContext`] / [`HookOutcome`] types.
+//! [`transcript_has_result`], plus the [`HookContext`] / [`HookOutcome`] types and the
+//! Claude transcript [`UsageTally`].
 
 use std::path::Path;
 
+/// Token usage read from Claude transcripts (read-only insight).
+pub use picket_adapters::claude::usage::UsageTally;
 pub use picket_adapters::{HookContext, HookOutcome};
 use picket_protocol::{Decision, Request};
 use serde_json::Value;

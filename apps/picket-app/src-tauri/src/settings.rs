@@ -67,6 +67,17 @@ pub enum Corner {
     BottomRight,
 }
 
+/// What Pip shows about running subagents and token usage (read-only insight).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum UsageDisplay {
+    #[default]
+    Both,
+    Tokens,
+    Agents,
+    Off,
+}
+
 /// Who Pip is: the meerkat (dressed by a skin) or an anime character (coloured by a theme).
 pub const CHARACTERS: [&str; 7] = [
     "meerkat",
@@ -109,6 +120,8 @@ pub struct Settings {
     /// Keep Picket's windows out of screen sharing and screenshots.
     pub hide_from_capture: bool,
     pub sounds: bool,
+    /// Subagents and token usage on Pip and in the sessions list.
+    pub usage: UsageDisplay,
 }
 
 impl Default for Settings {
@@ -126,6 +139,7 @@ impl Default for Settings {
             frosted: true,
             hide_from_capture: true,
             sounds: false,
+            usage: UsageDisplay::Both,
         }
     }
 }
@@ -238,6 +252,7 @@ mod tests {
             frosted: false,
             hide_from_capture: false,
             sounds: true,
+            usage: UsageDisplay::Agents,
         };
         save(&path, &s).unwrap();
         assert_eq!(load(&path), s);

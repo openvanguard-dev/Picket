@@ -1,0 +1,66 @@
+{
+  "session_id": "ff2a135c-51e2-49c8-a019-49e9226e3cd8",
+  "transcript_path": "/home/user/.claude/projects/tmp-picket-fixture-proj/SESSION.jsonl",
+  "cwd": "/tmp/picket-fixture/proj",
+  "prompt_id": "979bb450-f2ec-41c9-a36a-4f1f9879ec58",
+  "permission_mode": "auto",
+  "effort": {
+    "level": "medium"
+  },
+  "model": "claude-haiku-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Agent",
+  "tool_input": {
+    "description": "Run echo hi command",
+    "prompt": "Run the bash command `echo hi` and report its output. Reply with only the output.",
+    "subagent_type": "general-purpose",
+    "run_in_background": false
+  },
+  "tool_response": {
+    "status": "completed",
+    "agentId": "abadb15c98a28235c",
+    "agentType": "general-purpose",
+    "totalDurationMs": 5951,
+    "totalTokens": 43503,
+    "totalToolUseCount": 1,
+    "usage": {
+      "output_tokens_details": {
+        "thinking_tokens": 67
+      },
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 7380,
+      "cache_read_input_tokens": 36001,
+      "output_tokens": 120,
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 7380
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 120,
+          "cache_read_input_tokens": 36001,
+          "cache_creation_input_tokens": 7380,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 7380,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "tool_use_id": "toolu_0126uws6xFqe1KcAYADNugLB",
+  "duration_ms": 5951
+}

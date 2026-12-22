@@ -10,7 +10,7 @@ Picket has two looks:
 |---|---|
 | ![The Picket popover with a question card and a permission card](screenshots/popover.png) | ![Pip on the desktop with a speech bubble asking to run npm test](screenshots/companion-permission.png) |
 
-> **Status:** Picket v0.1 is in development and works on macOS with Claude Code (verified on Claude Code 2.1.328). There is no download yet, so you build it from source (about 10 minutes). Codex support is planned.
+> **Status:** Picket v0.1 is in development and works on macOS with Claude Code (verified on Claude Code 2.1.328; subagents and token usage on 2.1.353). There is no download yet, so you build it from source (about 10 minutes). Codex support is planned.
 
 Contents:
 1. [What you need](#1-what-you-need)
@@ -18,7 +18,7 @@ Contents:
 3. [Set up Pip on your desktop](#3-set-up-pip-on-your-desktop)
 4. [Connect your Claude Code terminals](#4-connect-your-claude-code-terminals)
 5. [Answer prompts](#5-answer-prompts)
-6. [Appearance settings](#6-appearance-settings)
+6. [Settings](#6-settings)
 7. [Troubleshooting](#7-troubleshooting)
 8. [Uninstall](#8-uninstall)
 9. [Privacy](#9-privacy)
@@ -92,13 +92,46 @@ Picket connects to Claude Code through Claude's **hooks**: small commands Claude
    ```
    picket binary: /Users/you/.cargo/bin/picket
    claude settings: /Users/you/.claude/settings.json
-   claude hooks: installed (8 entries)
+   claude hooks: installed (10 entries)
    socket: /Users/you/.picket/picket.sock
    socket mode: 600 (ok)
    daemon: reachable (2 sessions, 0 pending)
    ```
 
 Picket works with any number of terminals at once (iTerm2, Terminal, Warp, VS Code, tmux…). Every session shows up separately, and each answer goes back to the right one.
+
+### Is it connected? A quick checklist
+Picket only sees a session when all three of these are true. If a running agent doesn't appear, check them in order:
+1. **The hooks are installed.** `picket doctor` says `claude hooks: installed (10 entries)`. If it says *not installed* or *partially installed*, run `picket install claude`.
+2. **The helper is running.** `picket doctor` says `daemon: reachable`. If not, open the Picket app (it starts the helper) or run `picket daemon`.
+3. **The session has loaded the hooks.** Recent Claude Code versions pick up new hooks in open sessions (some ask you to accept them with `/hooks`); older sessions may not report until restarted (`/exit`, then `claude --continue`). A session counts its tokens from its start either way.
+
+### What the hooks do
+`picket install claude` adds one entry per Claude Code hook. Each runs `picket hook claude <event>`, which passes the event to the helper and, for prompts, waits for your answer. If the helper isn't running, the hook exits at once and Claude behaves as if Picket weren't there.
+
+| Claude hook | What Picket uses it for | Timeout |
+|---|---|---|
+| `SessionStart`, `SessionEnd` | Adds and removes the session in the list | 10 s |
+| `UserPromptSubmit` | Marks the session as working; clears answered prompts | 10 s |
+| `Stop` | "Task finished", plus which background subagents are still running | 10 s |
+| `Notification` | Agent notifications | 10 s |
+| `PreToolUse` (`*`) | Tool activity, and Claude's multiple-choice questions | 130 s |
+| `PostToolUse` (`*`) | Clears a permission card once the tool ran (answered in the terminal) | 10 s |
+| `PermissionRequest` (`*`) | Permission cards | 610 s |
+| `SubagentStart`, `SubagentStop` | Counts running subagents for the usage badge | 10 s |
+
+The long timeouts are upper bounds for prompts waiting on you; other events return in milliseconds. Token usage needs no hook of its own: the helper reads the counts from Claude Code's session transcripts when a hook fires.
+
+### Updating Picket
+After pulling a newer version, update both parts, then refresh the hooks:
+```sh
+cargo install --path crates/picket --locked       # the picket command
+(cd apps/picket-app && pnpm install && pnpm tauri build --bundles app)
+cp -R target/release/bundle/macos/Picket.app /Applications/
+pkill -f "picket daemon"                          # the app starts the new helper
+picket install claude                             # adds hooks new versions need; asks first
+```
+Re-running `picket install claude` is safe: it only adds what is missing and never duplicates entries. Restart your Claude sessions afterwards. If `picket doctor` lists hooks as *missing* (for example `SubagentStart` after upgrading to a version with the usage badge), this is the fix.
 
 > **Do you use auto mode?** If Claude Code runs in `auto` permission mode, or your settings pre-approve tools (for example `Bash(*)`), Claude rarely asks for permission, so you'll mostly see questions and "task finished" updates. `picket doctor` warns you about this. It's your choice; Picket never changes those settings.
 
@@ -134,14 +167,15 @@ When an agent needs you, Pip raises his lantern and a speech bubble appears:
 - **+1 waiting** on Pip means more requests are queued; they show one at a time.
 - **Click** Pip for a round-up of your sessions. **Double-click** opens the popover. **Right-click** gives **Hide Pip for 1 hour**, **Switch to Classic** and **Appearance…**.
 - When a task finishes, Pip cheers. With **Pip talks: Chatty**, he also says which project finished.
+- **Usage badge.** Under Pip, a small label such as **2 agents · 18.4k out** shows how many subagents are running and how many output tokens your sessions have used, added up over all live sessions. Click Pip to see each session broken down: input, output (with thinking), cache read and cache write, always listed separately. The popover's session list shows the same breakdown. It is for information only: Picket never limits or stops anything based on these numbers, and it shows no cost. Token counts appear for agents that report them (Claude Code today). For other agents you see subagents only. If you connected Claude Code before this feature existed, run `picket install claude` again to add the subagent hooks; `picket doctor` tells you if they are missing.
 
 ### Your terminal still works
 - **Permission prompts** stay live in the terminal too. Answer wherever is closer; the first answer wins, and the other side clears itself.
 - **Questions** are different. Claude Code can show a question in only one place at a time, so Picket holds it for **up to 30 seconds**, then hands it back to your terminal. **Answer in terminal** hands it back at once. If no Picket window is open, questions go straight to the terminal.
 - If Picket isn't running at all, Claude Code behaves exactly as if Picket weren't installed.
 
-## 6. Appearance settings
-Open **Appearance** with the shirt icon in the popover, or right-click Pip.
+## 6. Settings
+Open **Appearance** with the shirt icon in the popover, or right-click Pip. Changes apply at once to every Picket window.
 
 | Setting | Options | What it does |
 |---|---|---|
@@ -157,8 +191,56 @@ Open **Appearance** with the shirt icon in the popover, or right-click Pip.
 | Home corner | Four corners | Where Pip lives. Dragging him also sets this. |
 | Hide from screen sharing | On (default), off | Keeps Picket's windows out of screen sharing and screenshots |
 | Sounds | Off (default), on | A soft chirp when an agent needs you |
+| Usage | Both (default), Tokens, Subagents, Off | What Pip's usage badge and the session breakdowns show (below) |
 
 macOS settings win: with **Reduce Motion** on, Pip holds still; with **Reduce Transparency** on, backgrounds stay solid. See all six themes in [character-themes.png](screenshots/character-themes.png).
+
+### Usage: subagents and tokens
+Usage is read-only. Picket counts, and shows you what it counted; it never limits, pauses or stops an agent, and it doesn't show a cost.
+
+| Choice | Pip's badge | Session breakdown (poke Pip, or the popover's Sessions list) |
+|---|---|---|
+| Both | `2 agents · 18.4k out` | Subagents, then every token kind |
+| Tokens | `18.4k out` | Every token kind |
+| Subagents | `2 agents` | Subagents only |
+| Off | Hidden | Hidden |
+
+- **agents** is the number of subagents running now, across all live sessions. Background subagents still count after their parent's turn ends, until they finish.
+- **out** is output tokens, added up over all live sessions. The badge hides when there is nothing to show.
+- The breakdown lists each kind separately and never adds them together: **in** (uncached input), **out** (output; the part spent thinking is in brackets), **cache read** and **cache write**. Calls Claude Code makes to other models for a response, such as an advisor, are included.
+- Counts cover each session and all its subagents, from the moment the session started (even if Picket started later). A session leaves the totals when it ends.
+- Tokens appear for agents whose usage Picket can read: Claude Code today. Codex sessions show nothing yet.
+
+### The settings file
+Settings are saved in `~/.picket/app-settings.json` (readable only by you). You normally don't need to touch it, but you can edit it while Picket is quit. Missing or unknown values fall back to the default, one field at a time.
+
+| Key | Values (default first) |
+|---|---|
+| `style` | `classic`, `companion` |
+| `character` | `meerkat`, `pip-f`, `pip-m`, `vanguard-m`, `vanguard-f`, `action-m`, `action-f` |
+| `skin` | `nightwatch`, `scout`, `nightowl`, `tinkerer`, `frost`, `vanguard` |
+| `theme` | `nightwatch`, `frost`, `ranger` |
+| `animation` | `lively`, `calm`, `still` |
+| `talk` | `quiet`, `chatty` |
+| `size` | `m`, `s`, `l` |
+| `corner` | `bottom-right`, `bottom-left`, `top-right`, `top-left` |
+| `opacity` | `85` (60–100) |
+| `frosted` | `true`, `false` |
+| `hideFromCapture` | `true`, `false` |
+| `sounds` | `false`, `true` |
+| `usage` | `both`, `tokens`, `agents`, `off` |
+
+### Helper and command-line options
+| Option | What it does |
+|---|---|
+| `picket daemon --question-wait <seconds>` | How long Picket holds a Claude question before handing it back to the terminal. Default `30`; `0` always uses the terminal. |
+| `PICKET_HOME` | Where Picket keeps its socket, settings and logs. Default `~/.picket`. Keep it short: macOS limits the socket path to 103 bytes. |
+| `PICKET_SOCKET` | Use this socket path instead of `$PICKET_HOME/picket.sock`. Every `--socket <path>` flag does the same for one command. |
+| `PICKET_BIN` | The `picket` binary the app starts as its helper. Default: the one bundled in the app, then `picket` on your `PATH`, then `~/.cargo/bin/picket`. |
+| `PICKET_LOG=debug` | JSON logs from the helper and hooks to stderr. |
+| `PICKET_APP_DEBUG=1` | Debug logs from the app. |
+
+If you set `PICKET_HOME` or `PICKET_SOCKET`, set it the same way for the app, the helper and your Claude sessions, or the hooks will talk to a different helper than the one the app shows.
 
 ## 7. Troubleshooting
 
@@ -166,7 +248,9 @@ macOS settings win: with **Reduce Motion** on, Pip holds still; with **Reduce Tr
 |---|---|
 | No meerkat in the menu bar | Your menu bar may be full or hidden behind the notch. Hold ⌘ and drag icons aside, or quit other menu-bar apps. Check Picket is running in Activity Monitor. |
 | The popover says **Picket is offline** | The background helper isn't running. Quit and reopen Picket, or run `picket daemon` in a terminal. `picket doctor` shows what's wrong. |
-| Sessions don't appear | Run `picket doctor`. If it says hooks are not installed, run `picket install claude`. Then restart the Claude sessions (section 4). |
+| Sessions don't appear, or agents are running but Picket shows nothing | Go through the checklist in section 4: hooks installed, helper reachable, session has loaded the hooks. If a session opened before `picket install claude` still doesn't appear, restart it. |
+| No usage badge, or subagents never counted | Check **Usage** isn't **Off**. If `picket doctor` lists `SubagentStart` or `SubagentStop` as missing, run `picket install claude` and restart the sessions. Tokens only show for Claude Code. |
+| The app shows different sessions from `picket ctl list` | They are talking to different helpers. Check `PICKET_HOME` and `PICKET_SOCKET` are the same everywhere (section 6). |
 | Sessions appear but no permission cards | You're probably in auto mode or have broad allow rules (see the note in section 4). |
 | Questions block my terminal for a while | That's the up-to-30-second hand-over (section 5). Click **Answer in terminal**, or start the helper with `picket daemon --question-wait 0` to always answer questions in the terminal. |
 | Pip doesn't appear in Companion | Make sure **Style** is **Companion**. If you chose **Hide Pip for 1 hour**, he comes back after that hour, or switch Style to Classic and back to Companion. |
@@ -189,5 +273,6 @@ Everything stays on your Mac.
 - Picket talks to Claude Code through a private socket (`~/.picket/picket.sock`) that only your user can open.
 - There's no network listener, no cloud service and no telemetry.
 - Prompts and commands are kept in memory, and only while they're waiting.
+- For the usage badge, the daemon reads Claude Code's session transcripts on your Mac and keeps only the token counts.
 - Settings live in `~/.picket/app-settings.json`, readable only by you.
 - Picket never approves anything on its own: only your click does.

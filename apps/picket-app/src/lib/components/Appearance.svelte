@@ -15,6 +15,7 @@
     type PipSize,
     type Style,
     type Talk,
+    type UsageDisplay,
   } from "../settings";
   import { CHARACTERS, THEMES, isAnime } from "../characters";
   import { SKINS } from "../skins";
@@ -43,6 +44,12 @@
     { id: "quiet", name: "Only when needed", hint: "Bubbles only when an agent needs you." },
     { id: "chatty", name: "Chatty", hint: "Also celebrates finished tasks." },
   ];
+  const USAGES: { id: UsageDisplay; name: string; hint: string }[] = [
+    { id: "both", name: "Both", hint: "Running subagents and output tokens on Pip. Poke Pip for every token kind." },
+    { id: "tokens", name: "Tokens", hint: "Output tokens on Pip. Poke Pip for every token kind." },
+    { id: "agents", name: "Subagents", hint: "How many subagents are running." },
+    { id: "off", name: "Off", hint: "Picket still counts, but shows nothing." },
+  ];
   const SIZES: { id: PipSize; name: string }[] = [
     { id: "s", name: "S" },
     { id: "m", name: "M" },
@@ -56,6 +63,7 @@
   ];
 
   const animationHint = $derived(ANIMATIONS.find((a) => a.id === $settings.animation)?.hint ?? "");
+  const usageHint = $derived(USAGES.find((u) => u.id === $settings.usage)?.hint ?? "");
   const talkHint = $derived(TALKS.find((t) => t.id === $settings.talk)?.hint ?? "");
   const opacityLabel = $derived($settings.opacity >= MAX_OPACITY ? "Solid" : `${$settings.opacity}%`);
 
@@ -250,6 +258,21 @@
       <p class="caption muted">Drag Pip anywhere and he snaps to the nearest corner. Double-click him for the full popover; right-click for more.</p>
     </fieldset>
   {/if}
+
+  <fieldset>
+    <legend>Usage <span class="aside caption muted">Read-only</span></legend>
+    <div class="group" role="radiogroup" aria-label="Show usage">
+      <span class="label">Show</span>
+      <div class="seg">
+        {#each USAGES as u (u.id)}
+          <label class:on={$settings.usage === u.id}>
+            <input type="radio" name="usage" checked={$settings.usage === u.id} onchange={() => updateSettings({ usage: u.id })} />{u.name}
+          </label>
+        {/each}
+      </div>
+      <span class="caption muted">{usageHint} Tokens are shown for agents that report them.</span>
+    </div>
+  </fieldset>
 
   <fieldset>
     <legend>Privacy and sound</legend>

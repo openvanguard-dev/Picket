@@ -1,4 +1,5 @@
-//! Acceptance tests F1–F9 (`docs/design-plan.md`) against the real binary.
+//! Acceptance tests F1–F9 (`docs/design-plan.md`), plus F10 (subagents and token
+//! usage), against the real binary.
 
 mod common;
 
@@ -581,4 +582,57 @@ fn doctor_reports_reachability() {
         "{text}"
     );
     assert!(text.contains("socket mode: 600"), "{text}");
+}
+
+/// F10 (read-only insight): subagents and token usage show in the session's
+/// `activity`, from recorded Claude 2.1.353 payloads and transcripts.
+#[test]
+fn f10_subagents_and_token_usage() {
+    let env = Env::new();
+    let _d = env.daemon();
+    let mut w = env.watch(true);
+
+    // A copy of the recorded transcripts: SESSION.jsonl + SESSION/subagents/agent-*.jsonl.
+    let src = fixtures_353().join("transcript");
+    let dst = env.dir.path().join("t");
+    let sub = dst.join("SESSION").join("subagents");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::copy(src.join("SESSION.jsonl"), dst.join("SESSION.jsonl")).unwrap();
+    for e in std::fs::read_dir(src.join("SESSION").join("subagents")).unwrap() {
+        let e = e.unwrap();
+        std::fs::copy(e.path(), sub.join(e.file_name())).unwrap();
+    }
+    let tp = json!(dst.join("SESSION.jsonl").to_str().unwrap());
+    let send = |name: &str, event: &str| {
+        let payload = with(fixture_353(name), &[("transcript_path", tp.clone())]);
+        assert_eq!(env.hook(event, &payload).finish(), (0, String::new()));
+    };
+
+    send("subagent-start.json", "SubagentStart");
+    let m = w.expect("one subagent with tokens", |m| {
+        m["type"] == "session-updated"
+            && m["session"]["activity"]["subagentsRunning"] == 1
+            && m["session"]["activity"]["tokens"].is_object()
+    });
+    // Main transcript plus the subagent's, each response counted once.
+    assert_eq!(
+        m["session"]["activity"]["tokens"],
+        json!({"input": 8, "output": 577, "cacheRead": 96737, "cacheWrite": 81277, "thinking": 289})
+    );
+
+    send("subagent-stop.json", "SubagentStop");
+    w.expect("subagent finished", |m| {
+        m["type"] == "session-updated" && m["session"]["activity"]["subagentsRunning"] == 0
+    });
+
+    // A turn ends while a background subagent still runs: it keeps counting.
+    send("stop-background-subagent.json", "Stop");
+    w.expect("background subagent", |m| {
+        m["type"] == "session-updated"
+            && m["session"]["state"] == "done"
+            && m["session"]["activity"]["subagentsRunning"] == 1
+    });
+    let s = env.list();
+    assert_eq!(s["sessions"][0]["activity"]["subagentsRunning"], 1);
+    assert_eq!(s["sessions"][0]["activity"]["tokens"]["output"], 577);
 }

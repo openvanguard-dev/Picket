@@ -100,6 +100,56 @@ pub struct SessionView {
     pub session: Session,
     pub state: SessionState,
     pub last_event_at: String,
+    /// Read-only insight: running subagents and token usage, when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub activity: Option<Activity>,
+}
+
+/// What a session is doing besides its state: subagents and token usage.
+/// Display only; Picket never acts on these numbers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Activity {
+    /// Subagents of this session that are running now.
+    pub subagents_running: u32,
+    /// Token usage of the session and all its subagents. Absent when the agent
+    /// does not expose usage Picket can read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tokens: Option<TokenUsage>,
+}
+
+/// Token counts summed over every model response of a session, each kind separately.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct TokenUsage {
+    /// Uncached input tokens.
+    pub input: u64,
+    /// Output tokens, thinking included.
+    pub output: u64,
+    /// Input tokens read from the prompt cache.
+    pub cache_read: u64,
+    /// Input tokens written to the prompt cache.
+    pub cache_write: u64,
+    /// The part of `output` spent on thinking.
+    pub thinking: u64,
+}
+
+impl TokenUsage {
+    pub fn add(&mut self, o: &TokenUsage) {
+        self.input += o.input;
+        self.output += o.output;
+        self.cache_read += o.cache_read;
+        self.cache_write += o.cache_write;
+        self.thinking += o.thinking;
+    }
+
+    pub fn sub(&mut self, o: &TokenUsage) {
+        self.input = self.input.saturating_sub(o.input);
+        self.output = self.output.saturating_sub(o.output);
+        self.cache_read = self.cache_read.saturating_sub(o.cache_read);
+        self.cache_write = self.cache_write.saturating_sub(o.cache_write);
+        self.thinking = self.thinking.saturating_sub(o.thinking);
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -112,6 +162,8 @@ pub enum EventKind {
     ToolFinished,
     TurnDone,
     Notification,
+    SubagentStarted,
+    SubagentFinished,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, Default)]
@@ -130,6 +182,19 @@ pub struct EventData {
     /// Agent-specific path a resolution watcher may tail (Claude: transcript JSONL).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transcript_path: Option<String>,
+    /// The subagent this event belongs to (subagent events, and tool events inside one).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_id: Option<String>,
+    /// The subagent's type, such as `general-purpose` or `Explore`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_type: Option<String>,
+    /// On `turn-done`: ids of subagents still running in the background. Absent
+    /// when the agent does not report it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub running_agents: Option<Vec<String>>,
+    /// On `subagent-finished`: the subagent's own transcript (Claude: JSONL).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_transcript_path: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]

@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import { onMount, tick } from "svelte";
+  import { badge, breakdown, totals } from "../activity";
   import { agentName, budgetText, projectName, terminalName } from "../copy";
   import { MOOD_INFO, sessionMood } from "../moods";
   import type { Decision, Mood, Request } from "../protocol";
@@ -58,6 +59,8 @@
   const left = $derived($settings.corner.endsWith("left"));
   const pipMood: Mood = $derived(current ? REQUEST_MOOD[current.kind] : (flash?.mood ?? $mood));
   const still = $derived($settings.animation === "still");
+  /** Read-only insight on Pip: running subagents and output tokens across sessions. */
+  const usage = $derived(badge(totals($store.sessions), $settings.usage));
 
   function show(next: NonNullable<Flash>, ms: number) {
     clearTimeout(flashTimer);
@@ -293,9 +296,13 @@
       {#if flash.kind === "poke" && $store.sessions.length}
         <ul class="sessions">
           {#each $store.sessions.slice(0, 4) as s (s.agent + s.id)}
+            {@const parts = breakdown(s, $settings.usage)}
             <li>
-              <span>{projectName(s)} · {agentName(s.agent)}</span>
-              <span class="pill" data-mood={sessionMood(s.state)}>{MOOD_INFO[sessionMood(s.state)].label}</span>
+              <span class="row">
+                <span>{projectName(s)} · {agentName(s.agent)}</span>
+                <span class="pill" data-mood={sessionMood(s.state)}>{MOOD_INFO[sessionMood(s.state)].label}</span>
+              </span>
+              {#if parts.length}<span class="usage-line muted">{parts.join(" · ")}</span>{/if}
             </li>
           {/each}
         </ul>
@@ -311,7 +318,7 @@
     type="button"
     class="pip"
     class:hop
-    aria-label={`Pip: ${MOOD_INFO[pipMood].label}. Click for a status round-up, double-click to open Picket.`}
+    aria-label={`Pip: ${MOOD_INFO[pipMood].label}${usage ? `, ${usage.label}` : ""}. Click for a status round-up, double-click to open Picket.`}
     onpointerdown={onpointerdown}
     onpointermove={onpointermove}
     onpointerup={onpointerup}
@@ -327,6 +334,7 @@
     {/if}
     <Pip mood={pipMood} size={pipSize} {still} />
     {#if waitingMore}<span class="more">+{waitingMore} waiting</span>{/if}
+    {#if usage}<span class="usage" title={usage.label}>{usage.text}</span>{/if}
   </button>
 </div>
 
@@ -472,9 +480,16 @@
     line-height: var(--type-caption-line);
   }
   .sessions li {
+    display: grid;
+  }
+  .sessions .row {
     display: flex;
     justify-content: space-between;
     gap: var(--space-2);
+  }
+  .usage-line {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
   }
   .pill {
     padding: 0 var(--space-2);
@@ -485,6 +500,11 @@
   }
   .pip {
     position: relative;
+    /* A column, so the usage badge sits below Pip in normal flow and the window's
+       measured size (ResizeObserver on the root) includes it. */
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
     padding: 0;
     border: 0;
     background: transparent;
@@ -506,6 +526,20 @@
     font-size: 12px;
     line-height: 16px;
     font-weight: 900;
+    white-space: nowrap;
+  }
+  .usage {
+    margin-top: var(--space-1);
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--color-ink-800);
+    background: var(--color-fog-surface);
+    color: var(--color-text-primary);
+    font-family: var(--font-fun);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .confetti {
