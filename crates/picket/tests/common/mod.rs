@@ -94,7 +94,11 @@ impl Env {
             .spawn()
             .unwrap();
         let mut stdin = child.stdin.take().unwrap();
-        stdin.write_all(payload.to_string().as_bytes()).unwrap();
+        // With no daemon the hook exits without reading stdin, so the pipe may
+        // already be closed.
+        if let Err(e) = stdin.write_all(payload.to_string().as_bytes()) {
+            assert_eq!(e.kind(), std::io::ErrorKind::BrokenPipe, "{e}");
+        }
         drop(stdin);
         Hook { child }
     }
